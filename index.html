@@ -35,7 +35,7 @@ details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:600}
 .q{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 .q input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--brick)}
 .q label{cursor:pointer}.q .why{display:block}.q .ans{grid-column:2/-1}
-.q.done label b{color:var(--soft)}.q b{font-weight:600}
+input[hidden]{display:none}.q.done label b{color:var(--soft)}.q b{font-weight:600}
 .q .x{min-height:32px;padding:2px 10px}
 progress{width:100%;height:10px;accent-color:var(--brick)}
 main.wide{max-width:1240px}
@@ -62,7 +62,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <div id="addrbox"><label class="f">Address<input id="addr" autocomplete="off" placeholder="Start typing, e.g. 123 East 10 Street, Manhattan"></label><div id="sugg"></div></div>
  <div class="row">
   <label class="f">Apartment number<input id="unit" autocomplete="off"></label>
-  <label class="f">Rent per month<input id="rent" autocomplete="off" inputmode="decimal"></label>
+  <label class="f">Rent per month ($)<input id="rent" autocomplete="off" inputmode="numeric"></label>
   <label class="f">Visit date<input id="date" type="date"></label>
   <label class="f">Your rating<select id="rating"><option value="">Not rated</option><option value="5">5 - Love it</option><option value="4">4 - Like it</option><option value="3">3 - Maybe</option><option value="2">2 - Unlikely</option><option value="1">1 - No</option></select></label>
  </div>
@@ -71,7 +71,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <p id="count" class="soft"></p><progress id="bar" aria-label="Checklist progress"></progress>
  <p><button id="filter" aria-pressed="false">Show only unchecked</button></p>
  <div id="list"></div>
- <form id="addq" class="row" style="margin-top:20px"><label class="f">Add your own question (appears for every apartment)<input id="newq" autocomplete="off"></label><button class="main">Add</button></form>
+ <form id="addq" class="row" style="margin-top:20px"><label class="f">Add your own question (appears for every apartment)<input id="newq" autocomplete="off"></label><label class="f" style="flex:0 1 170px">Answer type<select id="newk"><option value="">Text</option><option value="yn">Yes / No</option><option value="num">Number</option></select></label><button class="main">Add</button></form>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
  <p class="row" style="margin-top:16px"><button id="copy">Copy summary</button><button id="del">Delete this apartment</button></p>
  <p class="soft">Your answers are saved only in this browser on this device. Addresses you type are sent to New York City's address and open data services to look up the building.</p>
@@ -89,15 +89,15 @@ const GROUPS=[
 ['Money and lease',[
  ['total','What is the full monthly cost, including every fee?'],
  ['net','Is the advertised rent net effective or the actual monthly rent?','If there\'s a free month, ask what you\'d pay each month and at renewal.'],
- ['upfront','What is due up front?','Security deposits are capped at one month\'s rent and application fees at $20 in most cases.'],
+ ['upfront','How much is due up front in total?','Security deposits are capped at one month\'s rent and application fees at $20 in most cases.'],
  ['broker','Who hired the broker, and is there a broker fee?','Since June 2025, a broker hired by the landlord generally can\'t charge you their fee.'],
  ['stab','Is the unit rent stabilized?','You can ask the state for the unit\'s rent history once you live there.'],
- ['increase','How much did rent go up at the last renewal?'],
+ ['increase','By what percent did rent go up at the last renewal?'],
  ['term','What are the lease length, move-in date and rules for leaving early or subletting?'],
  ['income','What income, credit or guarantor do you require?']]],
 ['Utilities',[
  ['heat','Are heat and hot water included, and who controls the heat?','Landlords must provide heat from October 1 to May 31.'],
- ['bills','Which utilities do I pay, and what do they usually cost?'],
+ ['bills','What do the utilities I pay usually cost per month?','List which ones in the details.'],
  ['ac','Is there air conditioning, or can I install a window unit?'],
  ['net2','Which internet providers serve the building?']]],
 ['Test inside the apartment',[
@@ -124,13 +124,31 @@ const GROUPS=[
  ['commute','Try the commute and walk the block after dark'],
  ['photos','Take photos or video of the unit and any damage'],
  ['written','Get any promised repairs in writing before signing']]]];
+// Answer types: a list is a dropdown, '$' and '%' and '#' use the number pad, anything missing is free text.
+const YN=['Yes','No','Not sure'],GOP=['Good','Okay','Poor'],WORKS=['All work',"Some don't work",'Not checked'];
+const TYPES={roach:['Never','Over a year ago','Within the past year','Current problem',"Wouldn't say"],bedbug:['Yes, no history','Yes, shows past bed bugs','Not provided'],look:['No signs','A few signs','Clear signs of pests'],trash:['Clean','Okay','Dirty'],
+ total:'$',net:['Actual monthly rent','Net effective'],upfront:'$',broker:['No broker fee','I would pay a fee','Landlord pays the fee','Not sure'],stab:YN,increase:'%',
+ heat:['Heat and hot water included','Only hot water included','Only heat included','Neither included'],bills:'$',ac:['Central or built in','Window unit allowed','Not allowed','Not sure'],
+ water:GOP,mold:['None','Minor','Serious'],windows:WORKS,appl:WORKS,cell:GOP,noise:['Quiet','Some noise','Loud'],light:['Bright','Average','Dark'],measure:['Everything fits','Tight','Too small'],closet:['Plenty','Enough','Not enough'],
+ laundry:['In the unit','In the building','Nearby','None'],pkg:['Doorman','Package room or lockers','Left in the lobby','Other'],super:['Lives in the building','Lives nearby','No super','Not sure'],locks:WORKS,fire:['Yes','Some missing','No'],work:YN,pets:['Pets allowed','Some pets allowed','No pets','Not sure'],
+ neighbor:['No concerns','Some concerns','Serious concerns',"Couldn't ask"],commute:GOP,photos:['Yes','No'],written:['Yes','No','Nothing to fix']};
 const $=i=>document.getElementById(i),KEY='apartment-visits-v1',API='https://data.cityofnewyork.us/resource/',SINCE='2020-01-01';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blank=()=>({id:uid(),addr:'',unit:'',rent:'',date:'',notes:'',rating:'',b:null,res:null,q:{}});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.apts?.length){const a=blank();S={apts:[a],cur:a.id,custom:[]}}
-const state={};let only=false,seq=0,timer,toastT;
+const state={};// Older versions saved free text everywhere: keep any answer that no longer fits as its details.
+for(const a of S.apts){
+ if(a.rent&&!/^\d+$/.test(a.rent)){const m=String(a.rent).replace(/[$,\s]/g,'').match(/^(\d+(?:\.\d+)?)(k?)(\/?mo(nth)?)?$/i);if(m)a.rent=String(Math.round(m[1]*(m[2]?1000:1)));else{a.notes=(a.notes?a.notes+'\n':'')+'Rent: '+a.rent;a.rent=''}}
+ for(const[id,v]of Object.entries(a.q)){const t=TYPES[id];if(!t||!v.a)continue;
+  if(Array.isArray(t)?!t.includes(v.a):!/^\d+(\.\d*)?$/.test(v.a)){const c=String(v.a).trim(),m=c.replace(/[$,%]/g,''),o=Array.isArray(t)&&t.find(x=>x.toLowerCase()===c.toLowerCase());
+   if(o)v.a=o;else if(!Array.isArray(t)&&/^\d+(\.\d+)?$/.test(m))v.a=m;else{v.d=[v.d,c].filter(Boolean).join(' ');v.a=''}}}}
+let only=false,seq=0,timer,toastT;
+const type=id=>TYPES[id]||{num:'#',yn:YN}[S.custom.find(c=>c.id===id)?.k];
+const digits=(v,dec)=>{v=String(v).replace(/[^\d.]/g,'');const i=v.indexOf('.');return i<0?v:dec?v.slice(0,i+1)+v.slice(i+1).replace(/\./g,''):v.slice(0,i)};
+const num=(v,t)=>v===''||isNaN(v)?String(v):t==='$'?'$'+Number(v).toLocaleString('en-US'):t==='%'?v+'%':String(v);
+const answer=(a,id)=>{const v=a.q[id]||{};return[v.a?num(v.a,type(id)):'',(v.d||'').trim()].filter(Boolean).join(' - ')};
 const cur=()=>S.apts.find(a=>a.id===S.cur)||S.apts[0];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}}
 const title=a=>(a.b?.name||a.addr||'New apartment')+(a.unit?' #'+a.unit.replace(/^(apt|apartment|unit|#)\.?\s*/i,''):'');
@@ -153,11 +171,17 @@ function list(){
    const v=a.q[id]||{},box=el('input',{type:'checkbox',id:'c-'+id,checked:!!v.c});
    const row=el('div',{className:'q'+(v.c?' done':'')});
    box.onchange=()=>{(a.q[id]??={}).c=box.checked;row.classList.toggle('done',box.checked);save();count();if(only)list()};
-   const ans=el('input',{className:'ans',value:v.a||'',placeholder:'Answer',autocomplete:'off',oninput(){(a.q[id]??={}).a=ans.value;save()}});ans.setAttribute('aria-label','Answer: '+text);
+   const t=type(id),pick=Array.isArray(t),put=(k,x)=>{(a.q[id]??={})[k]=x;save()};let ans,more=null;
+   if(pick)ans=el('select',{className:'ans',onchange(){put('a',ans.value);show2()}},el('option',{value:'',textContent:'Choose an answer'}),...t.map(o=>el('option',{value:o,textContent:o})));
+   else if(t){ans=el('input',{className:'ans',type:'text',inputMode:t==='$'?'numeric':'decimal',autocomplete:'off',placeholder:{$:'Amount in dollars','%':'Percent','#':'Number'}[t],oninput(){const x=digits(ans.value,t!=='$');if(x!==ans.value)ans.value=x;put('a',x);show2()}})}
+   else ans=el('input',{className:'ans',placeholder:'Answer',autocomplete:'off',oninput(){put('a',ans.value)}});
+   ans.value=v.a||'';ans.setAttribute('aria-label','Answer: '+text);
+   if(t){more=el('input',{className:'ans',placeholder:'Details (optional)',autocomplete:'off',value:v.d||'',oninput(){put('d',more.value)}});more.setAttribute('aria-label','Details: '+text)}
+   const show2=()=>{if(more)more.hidden=!ans.value&&!more.value};show2();
    const lab=el('label',{htmlFor:'c-'+id},el('b',{textContent:text}),why?el('span',{className:'soft why',textContent:why}):null);
    const c=S.custom.find(c=>c.id===id);
    const x=c?el('button',{className:'x',textContent:'Remove',onclick(){const i=S.custom.indexOf(c);S.custom.splice(i,1);save();list();count();toast('Question removed',()=>{S.custom.splice(i,0,c);save();list();count()})}}):el('span');
-   row.append(box,lab,x,ans);return row}))}));
+   row.append(box,lab,x,ans);if(more)row.append(more);return row}))}));
  if(only&&!$('list').textContent)$('list').append(el('p',{textContent:'Everything is checked.'}));
 }
 
@@ -230,17 +254,17 @@ function render(){const a=cur();seq++;$('sugg').replaceChildren();for(const k of
 const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k)?/i);return m?m[1]*(m[2]?1000:1):Infinity};
 function table(){
  const k=S.sort,score=a=>k==='rent'?money(a.rent):k==='rating'?-(a.rating||0):k==='roach'?(a.res?a.res.n+a.res.v:Infinity):0;
- const A=S.apts.filter(a=>a.addr||a.unit||a.rent||a.date||a.rating||a.notes||Object.values(a.q).some(v=>v.c||v.a)).map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0]),q=score(y[0]);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
+ const A=S.apts.filter(a=>a.addr||a.unit||a.rent||a.date||a.rating||a.notes||Object.values(a.q).some(v=>v.c||v.a||v.d)).map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0]),q=score(y[0]);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
  const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
- const rows=[['Rent per month',a=>a.rent],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
+ const rows=[['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
   ['Checklist done',a=>`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes]].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
- for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>a.q[q[0]]?.a?.trim()));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>a.q[q[0]]?.a?.trim()||(a.q[q[0]]?.c?'Checked':''))]))}
+ for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
  return{A,rows};
 }
 function compare(){
  const{A,rows}=table();$('sort').value=S.sort||'';$('csv').disabled=$('tsv').disabled=!A.length;
- $('cmpmsg').textContent=A.length?(A.length<2?'Add another apartment to compare them side by side. ':'')+'Tap an address to open it. Questions appear here once you\'ve typed an answer for at least one apartment.':'Nothing to compare yet. Add an apartment and it will appear here.';
+ $('cmpmsg').textContent=A.length?(A.length<2?'Add another apartment to compare them side by side. ':'')+'Tap an address to open it. Questions appear here once you\'ve answered it for at least one apartment.':'Nothing to compare yet. Add an apartment and it will appear here.';
  $('cmpbox').replaceChildren(...(A.length?[el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Apartment'}),...A.map(a=>el('th',{scope:'col'},el('button',{textContent:title(a),onclick(){S.cur=a.id;S.view='';save();render();scrollTo(0,0)}}))))),
   el('tbody',{},...rows.map(([n,v])=>v?el('tr',{},el('th',{scope:'row',textContent:n}),...v.map(x=>el('td',{textContent:x||'–'}))):el('tr',{className:'sec'},el('th',{textContent:n}),el('th',{colSpan:A.length})))))]:[]));
 }
@@ -254,13 +278,13 @@ $('tsv').onclick=()=>clip(grid().map(r=>r.map(x=>safe(String(x).replace(/\s+/g,'
 $('addr').oninput=()=>{const a=cur();a.addr=$('addr').value;a.b=null;a.res=null;delete state[a.id];save();tabs();roach();if(!$('sugg').querySelector('button'))$('sugg').replaceChildren();clearTimeout(timer);seq++;timer=setTimeout(suggest,300)};
 $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='Enter'||e.key==='ArrowDown')&&f){e.preventDefault();f.focus()}};
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
-for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
+for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
-$('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t});$('newq').value='';save();list();count()};
+$('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t,k:$('newk').value});$('newq').value='';save();list();count()};
 $('del').onclick=()=>{const a=cur(),i=S.apts.indexOf(a);S.apts.splice(i,1);let temp;if(!S.apts.length)S.apts.push(temp=blank());S.cur=S.apts[Math.max(0,i-1)].id;save();render();scrollTo(0,0);toast('Apartment deleted',()=>{if(temp&&!temp.addr&&!temp.notes&&!Object.keys(temp.q).length)S.apts=S.apts.filter(x=>x!==temp);S.apts.splice(i,0,a);S.cur=a.id;save();render()})};
-$('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(a.rent)L.push('Rent: '+a.rent);if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
+$('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(a.rent)L.push('Rent: '+num(a.rent,'$'));if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
  L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
- for(const[g,qs]of groups()){const w=qs.filter(q=>a.q[q[0]]?.c||a.q[q[0]]?.a);if(w.length)L.push('',g,...w.map(q=>`${a.q[q[0]].c?'[x]':'[ ]'} ${q[1]}${a.q[q[0]].a?' - '+a.q[q[0]].a:''}`))}
+ for(const[g,qs]of groups()){const w=qs.filter(q=>a.q[q[0]]?.c||answer(a,q[0]));if(w.length)L.push('',g,...w.map(q=>`${a.q[q[0]].c?'[x]':'[ ]'} ${q[1]}${answer(a,q[0])?': '+answer(a,q[0]):''}`))}
  if(a.notes)L.push('','Notes: '+a.notes);
  clip(L.join('\n'),'Summary copied')};
 render();
