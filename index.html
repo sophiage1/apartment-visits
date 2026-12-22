@@ -13,7 +13,7 @@ header .bar #themes button{background:none;display:flex;gap:10px;align-items:cen
 #themes i{width:20px;height:20px;border-radius:10px;flex:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
-header{background:var(--head);color:var(--on);padding:20px 16px 0}
+header{background:var(--head);color:var(--on);padding:20px 16px 6px}
 html{scrollbar-gutter:stable}header>div,main{max-width:960px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
@@ -30,16 +30,11 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}
 #addlisting{background:var(--link);border-color:var(--link);color:#fff;font-size:18px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 3px 10px #0003;margin-bottom:20px}#addlisting:hover{filter:brightness(1.12)}
 #tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}#tools .seg{margin:0}#csv{margin-left:auto}@media(max-width:620px){#sortrow{order:3;width:100%}#tools{gap:10px 8px}#tools button{padding:8px 10px;font-size:15px}}
-#back{margin:0 0 14px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
+#back{margin:0 0 14px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
-#tabs{display:flex;gap:6px;overflow-x:auto}
-#tabs>*{flex:none}.vt{display:flex;background:var(--deep);border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
-#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:var(--on);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
-#tabs{scrollbar-width:none}header:has(#tabs[hidden]){padding-bottom:6px}
-@media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
+@media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px}
@@ -84,7 +79,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
-<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false" aria-label="Projects">&#9776;<span class="lbl"> Projects</span></button><h1 id="pn"></h1><button id="themebtn" aria-label="Theme" aria-expanded="false" aria-controls="themes">&#9680;<span class="lbl"> Theme</span></button><button id="sharebtn">Share</button><div id="themes" role="group" aria-label="Color theme" hidden></div></div><nav id="tabs" aria-label="Sections"></nav></div></header>
+<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false" aria-label="Projects">&#9776;<span class="lbl"> Projects</span></button><h1 id="pn"></h1><button id="themebtn" aria-label="Theme" aria-expanded="false" aria-controls="themes">&#9680;<span class="lbl"> Theme</span></button><button id="sharebtn">Share</button><div id="themes" role="group" aria-label="Color theme" hidden></div></div></div></header>
 <aside id="side" aria-label="Projects" hidden><div class="top"><h2>Projects</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add project</button><button id="joinproj">Open a shared project link</button></div></aside><div id="shade" hidden></div>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
@@ -114,8 +109,8 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <p><button id="filter" aria-pressed="false">Show only unchecked</button></p>
  <div id="list"></div></div>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
- <p style="margin-top:20px"><button id="finish" class="main" style="width:100%">Finish visit</button></p>
- <p><button id="later" style="width:100%">Save for later</button></p>
+ <p style="margin-top:20px"><button id="later" class="main" style="width:100%">Save listing</button></p>
+ <p><button id="finish" class="main" style="width:100%">Finish visit</button></p>
  <div id="moveto"></div>
  <p class="row"><button id="copy">Copy summary</button><button id="del">Delete this apartment</button></p>
  <p class="soft">Your answers are saved only in this browser on this device, unless you share the project. Shared projects are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building. If you open the map, OpenStreetMap supplies the background and can see which area you're viewing, but not your answers.</p>
@@ -161,7 +156,7 @@ const used=a=>!!(a.addr||a.unit||a.rent||a.date||a.rating||a.notes||a.url||Objec
 // Entries made before the added date was stored: their id starts with the time they were created.
 const addedAt=a=>{const ok=t=>t>1.7e12&&t<4e12?t:0;return ok(Number(a.added))||ok(parseInt(String(a.id).slice(0,-4),36))};
 const isPlan=a=>!!a.plan&&!a.done,inProg=a=>!a.plan&&!a.done;
-// S.apts[].p is the project id. S.proj is the project on screen, S.tabs the ids of open visit tabs and S.open the one being shown.
+// S.apts[].p is the project id. S.proj is the project on screen, S.open the listing being viewed or edited.
 if(!(S.v>=2)){ // earlier versions had one tab per apartment and at most one shared list
  try{localStorage.setItem(KEY+'-backup',JSON.stringify(S))}catch{}
  const P=S.room?{id:uid(),name:(()=>{try{return JSON.parse(S.room.base['custom/_name']).t}catch{}})()||'Shared apartments',code:S.room.code,base:S.room.base||{},gone:S.room.gone||[]}:null;
@@ -169,14 +164,14 @@ if(!(S.v>=2)){ // earlier versions had one tab per apartment and at most one sha
   apts:S.apts.filter(used).map(({shared,...a})=>({...a,p:P&&shared?P.id:'',done:'1'})),
   custom:S.custom.filter(c=>c.id!=='_name').flatMap(c=>[{id:c.id,t:c.t,k:c.k||'',p:''},...(P&&c.s?[{id:c.id,t:c.t,k:c.k||'',p:P.id}]:[])])};
  if(S.apts.length)S.view='saved'}
-S.projects??=[];S.tabs??=[];S.custom??=[];
+S.projects??=[];delete S.tabs;S.custom??=[];
 const newProject=()=>{let i=0;const nm=()=>'Project '+(i<26?String.fromCharCode(65+i):i+1);while(S.projects.some(p=>p.name.toLowerCase()===nm().toLowerCase()))i++;return{id:uid(),name:nm(),code:'',base:{},gone:[]}};
 function ensure(){if(!S.projects.length)S.projects.push(newProject());if(!S.projects.some(p=>p.id===S.proj))S.proj=S.projects[0].id}
 if(!S.nav){ // before sidebars, apartments could sit outside any project and only one visit could be open
  try{if(S.apts.length)localStorage.setItem(KEY+'-backup2',JSON.stringify(S))}catch{}
  const loose=S.apts.filter(a=>!a.p&&used(a));
  if(loose.length||!S.projects.length){const P=newProject();S.projects.unshift(P);loose.forEach(a=>a.p=P.id);S.custom.forEach(c=>{if(!c.p)c.p=P.id})}
- const d=S.apts.find(a=>a.id===S.draft&&inProg(a)&&used(a));S.tabs=d?[d.id]:[];S.open=d&&!S.view?d.id:'';S.view=S.open?'apt':'list';delete S.draft;S.nav=1}
+ const d=S.apts.find(a=>a.id===S.draft&&inProg(a)&&used(a));S.open=d&&!S.view?d.id:'';S.view=S.open?'apt':'list';delete S.draft;S.nav=1}
 ensure();
 if(!S.seeded){ // starter listings, added once. Units, links and rents are from past StreetEasy pages.
  S.seeded=1;let P=S.projects.length===1&&!S.projects[0].code&&!S.apts.some(used)?S.projects[0]:null;
@@ -196,7 +191,8 @@ if(!S.shown){ // two starter listings filled in as example visits, added once an
    {total:x('5600'),net:x('Net effective','One month free on a 13-month lease. You actually pay $5,525 a month.'),upfront:x('11050','First month and security deposit'),term:x('','13 months, can move in January 15'),stab:x('Not sure'),increase:x('4'),heat:x('Neither included'),laundry:x('In the building'),super:x('Lives nearby'),look:ok,water:ok,mold:ok,noise:{c:false}}]};
  for(const a of S.apts){const s=SHOW[a.addr];if(s&&a.plan&&!a.done&&!a.rating&&!a.date&&a.notes==='1 bed, 1 bath in Long Island City'&&!Object.values(a.q).some(v=>v.c||v.a||v.d)&&!S.projects.find(p=>p.id===a.p)?.code)Object.assign(a,{plan:'',done:'1',date:today,rating:s[0],notes:s[1],q:s[2]})}}
 for(const a of S.apts){delete a.sample;if(a.x)delete a.x.sample}for(const P of S.projects)if(P.name==='LIC samples')P.name='LIC 1-bedrooms';
-S.apts=S.apts.filter(a=>used(a)||a.x||S.tabs.includes(a.id));
+const editingNow=a=>S.view==='apt'&&S.open===a.id;
+S.apts=S.apts.filter(a=>used(a)||a.x||editingNow(a));
 for(const a of S.apts)for(const k of['url','plan','geo','added'])if(a.x&&k in a.x){a[k]=String(a.x[k]);delete a.x[k]} // received before this version knew these fields
 const state={};
 // Older versions saved free text everywhere: keep any answer that no longer fits as its details.
@@ -224,21 +220,9 @@ const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,8000)}
 
 function go(view,more={}){$('toast').hidden=true;Object.assign(S,more,{view});save();render();scrollTo(0,0)}
-function tabs(){
- const n=$('tabs'),at=n.scrollLeft,b=(t,on,f)=>{const e=el('button',{textContent:t,onclick:f});e.setAttribute('aria-current',!!on);return e};
- 
- $('pn').textContent=pname(S.proj);document.title=pname(S.proj)+' - Apartment visits';$('sharebtn').textContent=proj(S.proj)?.code?'Shared':'Share';
- n.replaceChildren(b('Listings',S.view==='list'||S.view==='report',()=>go('list')),
-  ...S.tabs.map(id=>S.apts.find(a=>a.id===id)).filter(a=>a&&a.p===S.proj).map(a=>{const on=S.view==='apt'&&S.open===a.id,x=el('button',{className:'x',textContent:'×',onclick(){closeTab(a)}});x.setAttribute('aria-label','Close '+short(a));return el('span',{className:'vt'+(on?' on':'')},b(short(a),on,()=>openApt(a)),x)}));
- n.hidden=!n.querySelector('.vt'); // the row only appears while a visit is open
- n.scrollLeft=at;const o=n.querySelector('[aria-current=true]');if(o){const p=o.closest('.vt')||o,l=p.offsetLeft-n.offsetLeft;if(l<n.scrollLeft)n.scrollLeft=l;else if(l+p.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=l+p.offsetWidth-n.clientWidth}
-}
-function openApt(a){go('apt',{open:a.id,proj:a.p,tabs:S.tabs.includes(a.id)?S.tabs:[...S.tabs,a.id]})}
+function heading(){$('pn').textContent=pname(S.proj);document.title=pname(S.proj)+' - Apartment visits';$('sharebtn').textContent=proj(S.proj)?.code?'Shared':'Share'}
+function openApt(a){go('apt',{open:a.id,proj:a.p})}
 const openReport=a=>go('report',{open:a.id,proj:a.p}),reopen=a=>a.done?openReport(a):openApt(a);
-function closeTab(a){
- S.tabs=S.tabs.filter(x=>x!==a.id);if(!used(a))S.apts=S.apts.filter(x=>x!==a);
- if(S.view==='apt'&&S.open===a.id)go('list');else{save();tabs()}
- if(used(a)&&inProg(a))toast('Tab closed. This visit is still in Listings.')}
 // ---- Color theme, kept on this device only
 const THEMES=[['','Teal','#9ad2d8'],['burgundy','Burgundy','#561c1d'],['green','Mint','#a9dcc0']];
 function theme(){const t=THEMES.some(x=>x[0]===S.theme)?S.theme:'';S.theme=t;document.documentElement.dataset.theme=t;
@@ -255,16 +239,16 @@ function side(){
  $('plist').replaceChildren(...S.projects.map((P,i)=>{
   const n=S.apts.filter(a=>a.p===P.id&&used(a)).length;
   if(!editing){const b=el('button',{className:'p',onclick(){go('list',{proj:P.id});if(narrow())sidebar(false)}},P.name,el('small',{textContent:plural(n,'listing')+(P.code?', shared':'')}));b.setAttribute('aria-current',P.id===S.proj);return b}
-  const inp=el('input',{value:P.name,maxLength:60,autocomplete:'off',oninput(){const v=inp.value.trim();if(v){P.name=v;save();tabs()}},onblur(){inp.value=P.name}});inp.dataset.p=P.id;inp.setAttribute('aria-label','Project name');
+  const inp=el('input',{value:P.name,maxLength:60,autocomplete:'off',oninput(){const v=inp.value.trim();if(v){P.name=v;save();heading()}},onblur(){inp.value=P.name}});inp.dataset.p=P.id;inp.setAttribute('aria-label','Project name');
   const mv=(d,t)=>{const b=el('button',{textContent:t,disabled:!S.projects[i+d],onclick(){S.projects.splice(i,1);S.projects.splice(i+d,0,P);save();side()}});b.setAttribute('aria-label',`Move ${P.name} ${d<0?'up':'down'}`);return b};
   let sure=false;const msg=el('p',{className:'bad',hidden:true}),del=el('button',{textContent:'Delete',onclick(){
    if(!sure){sure=true;del.textContent='Yes, delete';msg.hidden=false;msg.textContent=`Delete ${P.name} and its ${plural(n,'listing')}?`+(P.code?' This only removes it from this device. Others keep it.':'');return}removeProject(P)}});
   return el('div',{className:'ed'},inp,el('div',{className:'row'},mv(-1,'↑'),mv(1,'↓'),del),msg)}))}
 function removeProject(P){
- const i=S.projects.indexOf(P),apts=S.apts.filter(a=>a.p===P.id),qs=S.custom.filter(c=>c.p===P.id),tabsWere=S.tabs;drop(P.id);
+ const i=S.projects.indexOf(P),apts=S.apts.filter(a=>a.p===P.id),qs=S.custom.filter(c=>c.p===P.id);drop(P.id);
  S.projects.splice(i,1);S.apts=S.apts.filter(a=>a.p!==P.id);S.custom=S.custom.filter(c=>c.p!==P.id);const extra=S.projects.length?null:newProject();if(extra)S.projects.push(extra);
  go(S.proj===P.id?'list':S.view);side();
- toast('Project deleted',()=>{if(extra&&!S.apts.some(a=>a.p===extra.id&&used(a))&&!extra.code)S.projects=S.projects.filter(p=>p.id!==extra.id);S.projects.splice(i,0,P);S.apts.push(...apts);S.custom.push(...qs);S.tabs=[...new Set([...S.tabs,...tabsWere])];connect(P.id);go('list',{proj:P.id});side()})}
+ toast('Project deleted',()=>{if(extra&&!S.apts.some(a=>a.p===extra.id&&used(a))&&!extra.code)S.projects=S.projects.filter(p=>p.id!==extra.id);S.projects.splice(i,0,P);S.apts.push(...apts);S.custom.push(...qs);connect(P.id);go('list',{proj:P.id});side()})}
 $('menu').onclick=()=>sidebar();$('sideclose').onclick=$('shade').onclick=()=>sidebar(false);
 $('editproj').onclick=()=>{editing=!editing;side()};
 $('addproj').onclick=()=>{const P=newProject();S.projects.push(P);editing=true;go('list',{proj:P.id});side();const i=$('plist').querySelector(`[data-p="${P.id}"]`);i.focus();i.select()};
@@ -318,7 +302,7 @@ async function place(a){ // choose the building without asking, but only when ex
   if(new Set(hit.map(p=>p.addendum.pad.bbl)).size!==1||a.addr!==text||a.b)return!!a.b;setPlace(a,hit[0]);return true}catch{return false}}
 function setPlace(a,p){
  a.b={name:`${p.housenumber} ${p.street}`,boro:p.borough||'',zip:p.postalcode||'',bbl:p.addendum.pad.bbl,bin:p.addendum.pad.bin||''};
- a.geo=p.at?`${a.b.bbl}:${p.at[1]},${p.at[0]}`:'';a.addr=`${a.b.name}, ${a.b.boro} ${a.b.zip}`.trim();a.res=null;save();tabs();check(a);
+ a.geo=p.at?`${a.b.bbl}:${p.at[1]},${p.at[0]}`:'';a.addr=`${a.b.name}, ${a.b.boro} ${a.b.zip}`.trim();a.res=null;save();heading();check(a);
 }
 async function check(a){
  const b=a.b,run=state[a.id]={busy:true};roach();
@@ -371,12 +355,12 @@ function render(){
  ensure();if((document.documentElement.dataset.theme??null)!==(S.theme||''))theme();if(joining)S.view='join';
  if(!['list','report','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||['apt','report'].includes(S.view)&&!S.apts.some(a=>a.id===S.open))S.view='list';
  const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;if(v==='report')S.proj=S.apts.find(a=>a.id===S.open).p;seq++;$('sugg').replaceChildren();
- S.tabs=S.tabs.filter(id=>{const t=S.apts.find(x=>x.id===id);return t&&(inProg(t)||v==='apt'&&id===S.open)}); // saved and finished entries only keep a tab while on screen
+ S.apts=S.apts.filter(a=>used(a)||editingNow(a)); // a form left blank is dropped
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
- $('plan').hidden=v!=='list';$('report').hidden=v!=='report';$('back').hidden=!['report','project','new'].includes(v);$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
+ $('plan').hidden=v!=='list';$('report').hidden=v!=='report';$('back').hidden=!['apt','report','project','new'].includes(v);$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
  $('qs').hidden=isPlan(a);openLink(a);
- $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!!a.done;$('later').textContent=isPlan(a)?'Save listing':'Save for later';$('later').className=isPlan(a)?'main':'';$('finish').className=isPlan(a)?'':'main';$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
- tabs();if(!$('side').contains(document.activeElement))side();
+ $('finish').dataset.done=a.done||'';$('finish').textContent=isPlan(a)?'Begin visit':a.done?'Save changes':'Finish visit';$('finish').className=isPlan(a)?'':'main';$('later').hidden=!isPlan(a);$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
+ heading();if(!$('side').contains(document.activeElement))side();
  if(v==='report')report();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
 const TAG=a=>a.done?['pr','Visited']:['plan','Saved']; // an unfinished visit still counts as saved
 const tagOf=a=>{const[c,t]=TAG(a);return[el('span',{className:'tag '+c,textContent:t})]};
@@ -386,7 +370,7 @@ function topbar(){
  if(S.projects.length<2){$('moveto').replaceChildren();return}
  const s=el('select',{onchange(){const was=P?.code;move(a,s.value);openApt(a);toast(`Moved to ${pname(a.p)}`+(was?'. It\'s no longer in the shared project.':''))}},...S.projects.map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;
  $('moveto').replaceChildren(el('label',{className:'f',style:'max-width:300px;margin:12px 0'},'Project',s))}
-function repoint(a){const o=a.id;if(!a.added&&addedAt(a))a.added=String(addedAt(a));a.id=uid();S.tabs=S.tabs.map(x=>x===o?a.id:x);if(S.open===o)S.open=a.id;delete state[o]}
+function repoint(a){const o=a.id;if(!a.added&&addedAt(a))a.added=String(addedAt(a));a.id=uid();if(S.open===o)S.open=a.id;delete state[o]}
 function move(a,to){if(a.p===to)return;const P=proj(a.p);if(P?.code)P.gone.push(a.id);
  for(const c of S.custom.filter(c=>c.p===a.p&&answered(a,c.id)))if(!S.custom.some(x=>x.p===to&&x.id===c.id))S.custom.push({...c,p:to});
  repoint(a);a.p=to}
@@ -417,9 +401,10 @@ function listings(){
  if(next&&!A.some(a=>state[a.id]?.busy))check(next); // fill in roach results one building at a time
  $('psort').value=order();$('csv').disabled=!A.length;$('mapbox').hidden=!m;$('planlist').hidden=$('sortrow').hidden=m;$('aslist').setAttribute('aria-pressed',!m);$('asmap').setAttribute('aria-pressed',m);
  if(m){drawMap();return}
+ if(!A.length){$('planlist').replaceChildren(el('p',{className:'soft',textContent:'No listings yet. Tap + Add listing to add your first one.'}));return}
  const btn=(t,c,f)=>el('button',{textContent:t,className:c,onclick:f});
  $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Listing','Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),el('th',{scope:'col',ariaLabel:'Action'}))),
-  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:4,textContent:'Don\'t see your listing here?'}),el('td',{},btn('Add manually','',()=>add(false)))),
+  el('tbody',{},
    ...sorted(A,order()).map(a=>el('tr',{},el('td',{},btn(short(a),'',()=>reopen(a))),el('td',{className:'nw',textContent:addedDay(a)}),el('td',{className:'nw',textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
     el('td',{},isPlan(a)?btn('Begin visit','main',()=>start(a)):a.done?btn('View summary','',()=>openReport(a)):btn('Resume visit','',()=>openApt(a))))))))}
 function report(){ // everything recorded on a visit, to read rather than edit
@@ -431,15 +416,13 @@ function report(){ // everything recorded on a visit, to read rather than edit
   el('h3',{textContent:'Pest records'}),...(r?[facts([['Roach complaints to 311 since 2020',String(r.n)],['Roach complaints, 12 months before check',String(r.year)],['Roach violations',r.v?`${r.v} (${r.open} open)`:'0'],['Mice complaints',String(r.mice)],['Bed bug complaints',String(r.bed)]])]:[el('p',{className:'soft',textContent:roachText(a)})]),
   ...groups().flatMap(([g,qs])=>[el('h3',{textContent:g}),facts(qs.map(([id,t])=>[t,answer(a,id).trim()||(a.q[id]?.c?'Checked':''),TICK.has(id)?'Not checked':'Not answered']))]))}
 $('back').onclick=()=>go('list');
-function add(saved){ // a listing to visit later, or a manual entry with the whole checklist
- let a=S.apts.find(a=>a.p===S.proj&&!a.done&&!!a.plan===saved&&!used(a));if(!a){a={...blank(),p:S.proj,plan:saved?'1':''};S.apts.push(a)}openApt(a);$('url').focus()}
-$('addlisting').onclick=()=>add(true);
+$('addlisting').onclick=()=>{const a={...blank(),p:S.proj,plan:'1'};S.apts.push(a);openApt(a);$('url').focus()};
 
 $('psort').onchange=()=>{S.psort=$('psort').value;save();listings()};
 $('aslist').onclick=()=>{S.show='';save();listings()};$('asmap').onclick=()=>{S.show='map';save();listings()};
 
 let urlT;
-async function useLink(){const a=cur(),u=listing(a.url);if(!u||a===NONE)return;const f=fill(a);if($('unit')!==document.activeElement)$('unit').value=a.unit;if(f){$('addr').value=a.addr;save();if(await place(a)){if(cur()===a)$('addr').value=a.addr}else if(cur()===a)suggest()}save();tabs();if(cur()===a){openLink(a);topbar()}}
+async function useLink(){const a=cur(),u=listing(a.url);if(!u||a===NONE)return;const f=fill(a);if($('unit')!==document.activeElement)$('unit').value=a.unit;if(f){$('addr').value=a.addr;save();if(await place(a)){if(cur()===a)$('addr').value=a.addr}else if(cur()===a)suggest()}save();heading();if(cur()===a){openLink(a);topbar()}}
 $('url').oninput=()=>{const a=cur();a.url=$('url').value;openLink(a);save();clearTimeout(urlT);urlT=setTimeout(useLink,600)};
 $('url').onchange=()=>{const a=cur(),u=listing(a.url);if(u)a.url=$('url').value=u;save()};
 // ---- Map. Leaflet is only downloaded when the map is first opened.
@@ -488,17 +471,16 @@ async function clip(text,msg){let ok=true;try{await navigator.clipboard.writeTex
 $('csv').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+grid().map(r=>r.map(x=>'"'+safe(String(x)).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})),l=el('a',{href:u,download:'apartment-comparison.csv'});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
 
 
-$('addr').oninput=()=>{const a=cur();a.addr=$('addr').value;a.b=null;a.res=null;delete state[a.id];save();tabs();roach();if(!$('sugg').querySelector('button'))$('sugg').replaceChildren();clearTimeout(timer);seq++;timer=setTimeout(suggest,300)};
+$('addr').oninput=()=>{const a=cur();a.addr=$('addr').value;a.b=null;a.res=null;delete state[a.id];save();heading();roach();if(!$('sugg').querySelector('button'))$('sugg').replaceChildren();clearTimeout(timer);seq++;timer=setTimeout(suggest,300)};
 $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='Enter'||e.key==='ArrowDown')&&f){e.preventDefault();f.focus()}};
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
-for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
+for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){heading();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
-$('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(!used(a)){toast('Add an address or an answer first');return}
+$('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(a.done&&used(a)){openReport(a);toast('Changes saved');return}if(!used(a)){toast('Add an address or an answer first');return}
  a.done='1';go('list');toast('Visit saved',()=>{a.done='';openApt(a)})};
 $('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
- if(isPlan(a)){go('list');toast('Listing saved');return}
- const was=a.date,n=new Date();if(was===new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10))a.date='';a.plan='1';go('list');toast('Saved to Listings',()=>{a.plan='';a.date=was;openApt(a)})};
-$('del').onclick=()=>{const a=cur();if(!used(a)){closeTab(a);return}
+ go('list');toast('Listing saved')};
+$('del').onclick=()=>{const a=cur();if(!used(a)){go('list');return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
  go('list');
  toast(code?'Deleted for everyone in this project':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p=S.proj;S.apts.splice(i,0,a);openApt(a)})};
@@ -538,7 +520,7 @@ function apply(P,m){
  for(const k in m){const[t,id,...f]=k.split('/');if(!okId(id||''))continue;if(t==='custom')cust[id]=parse(m[k]);else if(t==='apts')(by[id]??={})[f.join('/')]=m[k]}
  if(cust._name)P.name=str(cust._name.t).slice(0,60)||P.name;delete cust._name;
  P.gone=Object.keys(by).filter(id=>by[id].gone);
- S.apts=S.apts.filter(a=>a.p!==P.id||(by[a.id]?!by[a.id].gone:S.tabs.includes(a.id)));
+ S.apts=S.apts.filter(a=>a.p!==P.id||(by[a.id]?!by[a.id].gone:editingNow(a)));
  for(const a of S.apts)if(a.p===P.id&&!by[a.id])Object.assign(a,{...blank(),id:a.id,p:a.p});
  for(const id of Object.keys(by).sort()){const f=by[id];if(f.gone)continue;
   let a=S.apts.find(x=>x.id===id&&x.p===P.id);if(!a){a={...blank(),id,p:P.id};S.apts.push(a)}
@@ -578,9 +560,9 @@ function connectAll(){for(const id in conns)if(proj(id)?.code!==conns[id].code)d
 function detach(P){drop(P.id);P.code='';P.base={};P.gone=[];for(const a of S.apts)if(a.p===P.id)repoint(a);save()} // new ids keep the private copy separate if you rejoin
 function status(){const t=$('sync'),P=proj(S.proj),c=conns[S.proj];if(t&&P?.code)t.textContent=!c?.live?'Offline. Your changes are saved here and will sync when you reconnect.':c.trouble?'Some changes aren\'t syncing yet. The app will keep trying.':Object.keys(pending(P)).length?'Syncing…':'Connected. Everything is up to date.'}
 function refresh(){ // show someone else's edits without disturbing the field being typed in
- const a=cur();if(S.view!=='apt'){tabs();if(!$('side').contains(document.activeElement))side();if(S.view==='report')report();else if(S.view==='list')listings();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
+ const a=cur();if(S.view!=='apt'){heading();if(!$('side').contains(document.activeElement))side();if(S.view==='report')report();else if(S.view==='list')listings();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
  const on=document.activeElement;for(const k in FIELDS)if($(k)!==on&&$(k).value!==(a[k]||''))$(k).value=a[k]||'';
- if($('qs').hidden!==isPlan(a)||$('finish').hidden!==!!a.done){render();return}openLink(a);tabs();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
+ if($('qs').hidden!==isPlan(a)||!!$('finish').dataset.done!==!!a.done){render();return}openLink(a);heading();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
  if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
  for(const row of $('list').querySelectorAll('.q')){const v=a.q[row.dataset.id]||{},[x,more]=row.querySelectorAll('.ans'),box=row.querySelector('[type=checkbox]');
   box.checked=!!v.c;row.classList.toggle('done',!!v.c);if(x&&x!==on)x.value=v.a||'';if(more){if(more!==on)more.value=v.d||'';more.hidden=!x.value&&!more.value&&more!==on}}
