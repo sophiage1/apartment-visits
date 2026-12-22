@@ -30,7 +30,7 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}
 #addlisting{background:var(--link);border-color:var(--link);color:#fff;font-size:18px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 3px 10px #0003;margin-bottom:20px}#addlisting:hover{filter:brightness(1.12)}
 #tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}#tools .seg{margin:0}#csv{margin-left:auto}@media(max-width:620px){#sortrow{order:3;width:100%}#tools{gap:10px 8px}#tools button{padding:8px 10px;font-size:15px}}
-#back{margin:0 0 14px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
+#nav{display:flex;justify-content:space-between;gap:12px}#back,#del{margin:0 0 14px}#del{background:none;border-color:transparent;color:var(--soft);font-size:14px;text-decoration:underline}#acts{display:flex;gap:10px;margin:20px 0}#acts button{flex:1;padding:10px 6px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
@@ -90,7 +90,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <button id="csv">Download spreadsheet</button></div>
  <div id="planlist"></div>
  <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div></section>
- <button id="back" hidden>&#8592; All listings</button>
+ <div id="nav"><button id="back" hidden>&#8592; All listings</button><button id="del" hidden>Delete listing</button></div>
  <section id="report" hidden></section>
  <section id="share" hidden></section>
  <div id="one">
@@ -109,10 +109,8 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <p><button id="filter" aria-pressed="false">Show only unchecked</button></p>
  <div id="list"></div></div>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
- <p style="margin-top:20px"><button id="later" class="main" style="width:100%">Save listing</button></p>
- <p><button id="finish" class="main" style="width:100%">Finish visit</button></p>
+ <div id="acts"><button id="later">Save progress</button><button id="finish" class="main">Finish visit</button><button id="exit">Exit</button></div>
  <div id="moveto"></div>
- <p class="row"><button id="copy">Copy summary</button><button id="del">Delete this apartment</button></p>
  <p class="soft">Your answers are saved only in this browser on this device, unless you share the project. Shared projects are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building. If you open the map, OpenStreetMap supplies the background and can see which area you're viewing, but not your answers.</p>
  </div>
 </main>
@@ -356,10 +354,11 @@ function render(){
  if(!['list','report','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||['apt','report'].includes(S.view)&&!S.apts.some(a=>a.id===S.open))S.view='list';
  const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;if(v==='report')S.proj=S.apts.find(a=>a.id===S.open).p;seq++;$('sugg').replaceChildren();
  S.apts=S.apts.filter(a=>used(a)||editingNow(a)); // a form left blank is dropped
+ for(const a of S.apts)if(a.plan&&Object.keys(a.q).some(id=>answered(a,id)))a.plan=''; // answering the checklist starts the visit
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
  $('plan').hidden=v!=='list';$('report').hidden=v!=='report';$('back').hidden=!['apt','report','project','new'].includes(v);$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
- $('qs').hidden=isPlan(a);openLink(a);
- $('finish').dataset.done=a.done||'';$('finish').textContent=isPlan(a)?'Begin visit':a.done?'Save changes':'Finish visit';$('finish').className=isPlan(a)?'':'main';$('later').hidden=!isPlan(a);$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
+ openLink(a);
+ $('del').hidden=v!=='apt'||!used(a);
  heading();if(!$('side').contains(document.activeElement))side();
  if(v==='report')report();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
 const TAG=a=>a.done?['pr','Visited']:['plan','Saved']; // an unfinished visit still counts as saved
@@ -390,8 +389,9 @@ function fill(a){const f=fromLink(a.url);if(f.unit&&!a.unit)a.unit=f.unit;if(f.a
 const score=(a,k)=>k==='new'?-addedAt(a):k==='old'?addedAt(a)||Infinity:k==='rent'?money(a.rent):k==='high'?(isFinite(money(a.rent))?-money(a.rent):Infinity):k==='rating'?-(a.rating||0):k==='roach'?(a.res?a.res.n+a.res.v:Infinity):k==='date'?(a.date?Number(a.date.replaceAll('-','')):Infinity):0;
 const sorted=(L,k)=>L.map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0],k),q=score(y[0],k);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
 const roachText=a=>!a.b?'Choose the full address to check for roaches':state[a.id]?.busy?'Checking for roaches…':!a.res?'Roaches not checked yet':a.res.n||a.res.v?`${plural(a.res.n,'roach complaint')}, ${plural(a.res.v,'roach violation')} since 2020`:'No roach records since 2020';
+const today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function start(a){
- const was=a.date,n=new Date();a.plan='';if(!a.date)a.date=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const was=a.date;a.plan='';a.date||=today();
  openApt(a);toast('Visit started',()=>{a.plan='1';a.date=was;go('list')})}
 const brief=d=>d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric',year:'2-digit'});
 const addedDay=a=>{const t=addedAt(a);return t?brief(new Date(t)):'–'};
@@ -476,19 +476,15 @@ $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='E
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
 for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){heading();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
-$('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(a.done&&used(a)){openReport(a);toast('Changes saved');return}if(!used(a)){toast('Add an address or an answer first');return}
- a.done='1';go('list');toast('Visit saved',()=>{a.done='';openApt(a)})};
-$('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
- go('list');toast('Listing saved')};
+$('finish').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or an answer first');return}
+ if(a.done){openReport(a);toast('Visit saved');return}
+ const was=[a.plan,a.date];a.plan='';a.done='1';a.date||=today();go('list');toast('Visit saved',()=>{a.done='';[a.plan,a.date]=was;openApt(a)})};
+$('later').onclick=()=>{if(!used(cur())){toast('Add an address or a link first');return}save();toast('Progress saved')}; // it also saves on every change
+$('exit').onclick=()=>go('list');
 $('del').onclick=()=>{const a=cur();if(!used(a)){go('list');return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
  go('list');
  toast(code?'Deleted for everyone in this project':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p=S.proj;S.apts.splice(i,0,a);openApt(a)})};
-$('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(listing(a.url))L.push(listing(a.url));if(a.rent)L.push('Rent: '+num(a.rent,'$'));if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
- L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
- for(const[g,qs]of groups()){const w=qs.filter(q=>a.q[q[0]]?.c||answer(a,q[0]));if(w.length)L.push('',g,...w.map(q=>`${a.q[q[0]].c?'[x]':'[ ]'} ${q[1]}${answer(a,q[0])?': '+answer(a,q[0]):''}`))}
- if(a.notes)L.push('','Notes: '+a.notes);
- clip(L.join('\n'),'Summary copied')};
 
 // ---- Sharing. Each shared project is one private online list. Its local data is flattened to paths and compared with
 // the last known online copy (project.base), so unsent edits survive closing the page and merge field by field.
@@ -562,7 +558,7 @@ function status(){const t=$('sync'),P=proj(S.proj),c=conns[S.proj];if(t&&P?.code
 function refresh(){ // show someone else's edits without disturbing the field being typed in
  const a=cur();if(S.view!=='apt'){heading();if(!$('side').contains(document.activeElement))side();if(S.view==='report')report();else if(S.view==='list')listings();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
  const on=document.activeElement;for(const k in FIELDS)if($(k)!==on&&$(k).value!==(a[k]||''))$(k).value=a[k]||'';
- if($('qs').hidden!==isPlan(a)||!!$('finish').dataset.done!==!!a.done){render();return}openLink(a);heading();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
+ openLink(a);heading();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
  if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
  for(const row of $('list').querySelectorAll('.q')){const v=a.q[row.dataset.id]||{},[x,more]=row.querySelectorAll('.ans'),box=row.querySelector('[type=checkbox]');
   box.checked=!!v.c;row.classList.toggle('done',!!v.c);if(x&&x!==on)x.value=v.a||'';if(more){if(more!==on)more.value=v.d||'';more.hidden=!x.value&&!more.value&&more!==on}}
