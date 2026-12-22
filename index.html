@@ -3,23 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apartment visits</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--ink:light-dark(#231815,#f6ebe6);--soft:light-dark(#6d5b55,#c0aaa2);--line:light-dark(#ddd0ca,#4a3832);--panel:light-dark(#f8efeb,#281d1a);--brick:#96321f;--link:light-dark(#96321f,#f09a83);--bad:light-dark(#b3180f,#ff8f80);--field:light-dark(#fff,#15100e)}
-:root{--deep:#6f2114;--saved:#1d5f94}
-[data-theme=blue]{--brick:#1f5082;--deep:#153a60;--saved:#a34a1f;--link:light-dark(#1f5082,#8fc0ee);--bg:light-dark(#fff,#10161d);--ink:light-dark(#152029,#e8eff6);--soft:light-dark(#52616e,#a3b2c0);--line:light-dark(#cdd8e2,#334252);--panel:light-dark(#edf3f8,#1a242e);--field:light-dark(#fff,#0c1117)}
-[data-theme=green]{--brick:#27623f;--deep:#1a472d;--saved:#6b4fa0;--link:light-dark(#27623f,#8fd0a8);--bg:light-dark(#fff,#111813);--ink:light-dark(#17221b,#e9f2ec);--soft:light-dark(#54645a,#a5b6ab);--line:light-dark(#cddbd2,#35463b);--panel:light-dark(#eef5f0,#1b261f);--field:light-dark(#fff,#0d130f)}
-[data-theme=plum]{--brick:#6b3472;--deep:#4c2352;--saved:#27696b;--link:light-dark(#6b3472,#dda6e4);--bg:light-dark(#fff,#19121a);--ink:light-dark(#241826,#f3eaf4);--soft:light-dark(#66566a,#b9a8bd);--line:light-dark(#dccfdf,#473a4a);--panel:light-dark(#f6eff7,#261c28);--field:light-dark(#fff,#130d14)}
+/* --brick is the theme's accent and --on the text on it */
+:root{color-scheme:light;--bg:#fff;--field:#fff;--bad:#b3180f}
+:root{--head:#fbe3ea;--deep:#f5cfda;--brick:#f3b6c6;--on:#4d1f2f;--link:#9c3a5a;--saved:#d9d3f2;--onsaved:#3a2f66;--panel:#fdf4f6;--line:#f1dbe2;--ink:#3a2a30;--soft:#755e66}
+[data-theme=plum]{--head:#ebe3f8;--deep:#dccff2;--brick:#cbb7ec;--on:#34205a;--link:#694a9e;--saved:#c9ecdf;--onsaved:#1c4737;--panel:#f8f5fd;--line:#e2d9f0;--ink:#2f2839;--soft:#675d74}
+[data-theme=blue]{--head:#dfeef9;--deep:#c9e0f2;--brick:#aed2ee;--on:#173a54;--link:#2b658f;--saved:#f9d3df;--onsaved:#5a2438;--panel:#f3f9fd;--line:#d6e5f0;--ink:#26333d;--soft:#5a6b7a}
+[data-theme=green]{--head:#dff3e8;--deep:#c8e7d6;--brick:#a9dcc0;--on:#17402b;--link:#2a6e4b;--saved:#fbdcc4;--onsaved:#5c3415;--panel:#f3faf6;--line:#d5e8dd;--ink:#25332c;--soft:#586c61}
 #themes{position:absolute;right:0;top:52px;z-index:15;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0005;padding:6px;width:170px}
 header .bar #themes button{display:flex;gap:10px;align-items:center;width:100%;border:0;color:var(--ink);text-align:left}header .bar #themes button[aria-pressed=true]{background:var(--panel);font-weight:600}
 #themes i{width:20px;height:20px;border-radius:10px;flex:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
-header{background:var(--brick);color:#fff;padding:20px 16px 0}
+header{background:var(--head);color:var(--on);padding:20px 16px 0}
 header>div,main{max-width:860px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
 header .bar{position:relative;display:flex;gap:12px;align-items:center;margin-bottom:14px}header h1{flex:1;margin:0;font-size:26px;overflow-wrap:anywhere}
-header .bar button{flex:none;background:none;border:1px solid #fff9;color:#fff}
+header .bar button{flex:none;background:#fff9;border:1px solid transparent;color:var(--on)}
 #side{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:86vw;z-index:20;background:var(--bg);border-right:1px solid var(--line);padding:18px 14px;overflow-y:auto}
 #side h2{margin:0;flex:1}#side .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}#side .foot{display:grid;gap:8px;margin-top:16px}
 #side .p{display:block;width:100%;text-align:left;border-color:transparent;background:none;margin:2px 0;overflow-wrap:anywhere}#side .p small{display:block;color:var(--soft)}
@@ -27,21 +28,21 @@ header .bar button{flex:none;background:none;border:1px solid #fff9;color:#fff}
 #side .ed{border-bottom:1px solid var(--line);padding:10px 0}#side .ed .row{margin-top:8px;gap:6px}
 #plan .head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}#plan h2{margin:0}
 #planlist table{width:100%;font-size:16px}#planlist th,#planlist td{min-width:0;max-width:none;vertical-align:middle;white-space:normal;padding:12px 10px}#planlist thead th{position:static;background:none;font-size:14px;color:var(--soft)}
-#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist td:nth-child(2){white-space:nowrap;overflow-wrap:normal}#planlist .tag{margin:0;white-space:nowrap}
+#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist tr:not(.manual) td:nth-child(2){white-space:nowrap;overflow-wrap:normal}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 5px}#planlist td:last-child button{padding:6px 8px;font-size:14px;line-height:1.25;width:86px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
 #tabs{display:flex;gap:6px;overflow-x:auto}
 #tabs>*{flex:none}.vt{display:flex;background:var(--deep);border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
-#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:var(--on);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
 #tabs{scrollbar-width:none}
 @media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px}
-button.main{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:600}
-:focus-visible{outline:3px solid #3b8fd0;outline-offset:2px}
+button.main{background:var(--brick);border-color:var(--brick);color:var(--on);font-weight:600}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 input:not([type=checkbox]),textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 label.f{display:block;font-size:14px;font-weight:600}label.f>*{font-weight:400;font-size:16px;margin-top:3px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>.f{flex:1 1 130px}
@@ -52,7 +53,7 @@ label.f{display:block;font-size:14px;font-weight:600}label.f>*{font-weight:400;f
 #roach{background:var(--panel);border-radius:12px;padding:16px;margin-top:18px}
 #roach h2{margin-top:0}.bad{color:var(--bad)}
 .bars{display:flex;gap:8px;align-items:end;margin:14px 0}.bars div{flex:1;text-align:center;font-size:13px}
-.bars i{display:block;background:var(--brick);border-radius:4px 4px 0 0;margin:2px 0}
+.bars i{display:block;background:var(--link);border-radius:4px 4px 0 0;margin:2px 0}
 details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:600}
 #roach li{margin:6px 0}ul{padding-left:20px}a{color:var(--link)}
 .q{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
@@ -79,13 +80,13 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 [hidden]{display:none!important}
 .place{border-bottom:1px solid var(--line);padding:14px 0}.place h3{margin:0}.place h3 button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
 .place{display:flex;gap:12px;align-items:center}.place>div{flex:1}.place>button{flex:none}
-.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}.tag.pr{background:var(--brick);border-color:var(--brick);color:#fff}.tag.plan{background:var(--saved);border-color:var(--saved);color:#fff}.tag+.tag{margin-left:6px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}.tag.pr{background:var(--brick);border-color:var(--brick);color:var(--on)}.tag.plan{background:var(--saved);border-color:var(--saved);color:var(--onsaved)}.tag+.tag{margin-left:6px}
 
-.seg{display:inline-flex;margin:8px 0 12px}.seg button{border-radius:8px 0 0 8px}.seg button+button{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:600}
+.seg{display:inline-flex;margin:8px 0 12px}.seg button{border-radius:8px 0 0 8px}.seg button+button{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:var(--on);font-weight:600}
 #map{height:62vh;min-height:320px;border:1px solid var(--line);border-radius:10px;isolation:isolate;margin:8px 0}
-.pin{width:auto!important;height:auto!important}.pin span{position:absolute;transform:translate(-50%,-100%);background:var(--brick);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #0007}
-.pin span.plan,.key.plan{background:var(--saved)}.key{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--brick);margin:0 6px 0 0}.key.plan{margin-left:16px}
-#map .leaflet-popup-content{font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#231815}#map .leaflet-popup-content p{margin:2px 0}#map .leaflet-popup-content button{color:#231815;background:#f8efeb;border-color:#ddd0ca;margin:6px 6px 0 0}#map .leaflet-popup-content button.main{color:#fff;background:var(--brick)}#map .leaflet-popup-content a{color:var(--brick)}
+.pin{width:auto!important;height:auto!important}.pin span{position:absolute;transform:translate(-50%,-100%);background:var(--brick);color:var(--on);border:2px solid #fff;border-radius:14px;padding:3px 9px;font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #0007}
+.pin span.plan,.key.plan{background:var(--saved);color:var(--onsaved)}.key{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--brick);margin:0 6px 0 0}.key.plan{margin-left:16px}
+#map .leaflet-popup-content{font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink)}#map .leaflet-popup-content p{margin:2px 0}#map .leaflet-popup-content button{color:var(--ink);background:var(--panel);border-color:var(--line);margin:6px 6px 0 0}#map .leaflet-popup-content button.main{color:var(--on);background:var(--brick)}#map .leaflet-popup-content a{color:var(--link)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
@@ -93,7 +94,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 <aside id="side" aria-label="Projects" hidden><div class="top"><h2>Projects</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add project</button><button id="joinproj">Open a shared project link</button></div></aside><div id="shade" hidden></div>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
- <section id="plan" hidden><div class="head"><h2>Listings</h2><button id="fresh" class="main">Add visit manually</button></div>
+ <section id="plan" hidden><div class="head"><h2>Listings</h2><button id="addlisting" class="main">Add listing</button></div>
  <div id="planlist"></div></section>
  <section id="cmp" hidden><h2 style="margin-top:0">Summary</h2>
  <div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div><p id="cmpmsg" class="soft"></p>
@@ -209,9 +210,9 @@ const proj=id=>S.projects.find(p=>p.id===id),pname=id=>proj(id)?.name||'';
 const NONE=blank(),cur=()=>S.view==='apt'&&S.apts.find(a=>a.id===S.open)||NONE;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}queue()}
 const unitOf=a=>a.unit?' #'+a.unit.replace(/^(apt|apartment|unit|#)\.?\s*/i,''):'';
-const title=a=>(a.b?.name?.replace(/[A-Za-z]+/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase())||a.addr||linkName(a.url)||'New visit')+unitOf(a);
+const title=a=>(a.b?.name?.replace(/[A-Za-z]+/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase())||a.addr||linkName(a.url)||(isPlan(a)?'New listing':'New visit'))+unitOf(a);
 const SHORT={avenue:'Ave',street:'St',boulevard:'Blvd',road:'Rd',place:'Pl',square:'Sq',drive:'Dr',lane:'Ln',parkway:'Pkwy',east:'E',west:'W',north:'N',south:'S'};
-const short=a=>(a.b?.name||(a.addr||'').split(',')[0]||linkName(a.url)||'New visit').replace(/[A-Za-z]+/g,w=>SHORT[w.toLowerCase()]||(a.b?w[0].toUpperCase()+w.slice(1).toLowerCase():w))+unitOf(a);
+const short=a=>(a.b?.name||(a.addr||'').split(',')[0]||linkName(a.url)||(isPlan(a)?'New listing':'New visit')).replace(/[A-Za-z]+/g,w=>(a.b||/^\d/.test(a.addr))&&SHORT[w.toLowerCase()]||(a.b?w[0].toUpperCase()+w.slice(1).toLowerCase():w))+unitOf(a);
 const groups=()=>mine().length?[...GROUPS,['Your questions',mine().map(c=>[c.id,c.t])]]:GROUPS;
 const day=s=>{if(!s)return'unknown date';const[y,m,d]=s.slice(0,10).split('-');return new Date(y,m-1,d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})};
 const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
@@ -233,7 +234,7 @@ function closeTab(a){
  if(S.view==='apt'&&S.open===a.id)go('list');else{save();tabs()}
  if(used(a)&&inProg(a))toast('Tab closed. This visit is still in Listings.')}
 // ---- Color theme, kept on this device only
-const THEMES=[['','Brick','#96321f'],['blue','Blue','#1f5082'],['green','Green','#27623f'],['plum','Plum','#6b3472']];
+const THEMES=[['','Blush','#f3b6c6'],['plum','Lilac','#cbb7ec'],['blue','Sky','#aed2ee'],['green','Mint','#a9dcc0']];
 function theme(){const t=THEMES.some(x=>x[0]===S.theme)?S.theme:'';document.documentElement.dataset.theme=t;
  $('themes').replaceChildren(...THEMES.map(([id,n,c])=>{const i=el('i');i.style.background=c;const b=el('button',{onclick(){S.theme=id;save();theme();themeMenu(false)}},i,n);b.setAttribute('aria-pressed',id===t);return b}))}
 function themeMenu(on){const was=!$('themes').hidden;$('themes').hidden=!on;$('themebtn').setAttribute('aria-expanded',on);if(on)$('themes').querySelector('[aria-pressed=true]').focus();else if(was)$('themebtn').focus()}
@@ -368,14 +369,14 @@ function render(){
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
  $('plan').hidden=v!=='list';$('cmp').hidden=v!=='sum';$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
  $('qs').hidden=isPlan(a);openLink(a);document.querySelector('main').classList.toggle('wide',v==='sum');
- $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!inProg(a);$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
+ $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!!a.done;$('later').textContent=isPlan(a)?'Save listing':'Save for later';$('later').className=isPlan(a)?'main':'';$('finish').className=isPlan(a)?'':'main';$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
  tabs();if(!$('side').contains(document.activeElement))side();
  if(v==='sum')compare();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
 const TAG=a=>a.done?['pr','Visited']:['plan','Saved']; // an unfinished visit still counts as saved
 const tagOf=a=>{const[c,t]=TAG(a);return[el('span',{className:'tag '+c,textContent:t})]};
 function topbar(){
  const a=cur(),P=proj(a.p);
- $('top').replaceChildren(el('h2',{textContent:used(a)?title(a):'New visit',style:'margin:0 0 4px'}),...tagOf(a),el('p',{className:'soft',textContent:P?.code?`Saves as you type and syncs with everyone in ${P.name}.`:'Saves as you type.'}));
+ $('top').replaceChildren(el('h2',{textContent:title(a),style:'margin:0 0 4px'}),...tagOf(a),el('p',{className:'soft',textContent:P?.code?`Saves as you type and syncs with everyone in ${P.name}.`:'Saves as you type.'}));
  if(S.projects.length<2){$('moveto').replaceChildren();return}
  const s=el('select',{onchange(){const was=P?.code;move(a,s.value);openApt(a);toast(`Moved to ${pname(a.p)}`+(was?'. It\'s no longer in the shared project.':''))}},...S.projects.map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;
  $('moveto').replaceChildren(el('label',{className:'f',style:'max-width:300px;margin:12px 0'},'Project',s))}
@@ -405,12 +406,13 @@ function start(a){
 function listings(){
  const A=S.apts.filter(a=>a.p===S.proj&&used(a)),next=A.find(a=>a.b&&!a.res&&!state[a.id]),k=S.psort;
  if(next&&!A.some(a=>state[a.id]?.busy))check(next); // fill in roach results one building at a time
- if(!A.length){$('planlist').replaceChildren(el('p',{textContent:'No listings yet. Tap Add visit manually to add one.'}));return}
  const rent=el('th',{scope:'col'},el('button',{textContent:'Rent'+(k==='rent'?' ↑':k==='high'?' ↓':''),title:'Sort by rent',onclick(){S.psort=k==='rent'?'high':k==='high'?'':'rent';save();listings()}}));rent.setAttribute('aria-sort',k==='rent'?'ascending':k==='high'?'descending':'none');
  $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col',textContent:'Listing'}),rent,el('th',{scope:'col',textContent:'Status'}),el('th',{scope:'col',ariaLabel:'Action'}))),
-  el('tbody',{},...sorted(A,['rent','high'].includes(k)?k:'').map(a=>el('tr',{},el('td',{},el('button',{textContent:short(a),onclick(){openApt(a)}})),el('td',{textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
+  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:3,textContent:'Don\'t see your listing here?'}),el('td',{},el('button',{textContent:'Add manually',onclick(){add(false)}}))),...sorted(A,['rent','high'].includes(k)?k:'').map(a=>el('tr',{},el('td',{},el('button',{textContent:short(a),onclick(){openApt(a)}})),el('td',{textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
    el('td',{},isPlan(a)?el('button',{className:'main',textContent:'Begin visit',onclick(){start(a)}}):el('button',{textContent:a.done?'Edit saved visit':'Resume visit',onclick(){openApt(a)}})))))))}
-$('fresh').onclick=()=>{let a=S.apts.find(a=>a.p===S.proj&&inProg(a)&&!used(a));if(!a){a={...blank(),p:S.proj};S.apts.push(a)}openApt(a);$('url').focus()};
+function add(saved){ // a listing to visit later, or a manual entry with the whole checklist
+ let a=S.apts.find(a=>a.p===S.proj&&!a.done&&!!a.plan===saved&&!used(a));if(!a){a={...blank(),p:S.proj,plan:saved?'1':''};S.apts.push(a)}openApt(a);$('url').focus()}
+$('addlisting').onclick=()=>add(true);
 
 $('aslist').onclick=()=>{S.show='';save();compare()};$('asmap').onclick=()=>{S.show='map';save();compare()};
 
@@ -446,7 +448,7 @@ async function drawMap(){
  if(key!==mapKey){mapKey=key;const G=Object.values(at).map(x=>x.g);if(G.length)map.fitBounds(G,{padding:[60,60],maxZoom:15,animate:false});else map.setView([40.73,-73.96],11)}
  const need=all.filter(a=>!spot(a)),find=need.filter(a=>a.b&&!lost.has(a.id));if(find.length)locate(find);
  const miss=need.filter(a=>!find.includes(a));
- msg(...(find.length?[el('p',{className:'soft',textContent:'Finding addresses…'})]:[]),...(miss.length?[el('p',{textContent:'Not on the map yet. Open each one and choose its address from the suggestions:'}),el('p',{className:'row'},...miss.map(a=>el('button',{textContent:title(a),onclick(){reopen(a)}})))]:[]),...(all.length?[]:[el('p',{textContent:'Nothing to show yet. Add a visit and it will appear here.'})]))}
+ msg(...(find.length?[el('p',{className:'soft',textContent:'Finding addresses…'})]:[]),...(miss.length?[el('p',{textContent:'Not on the map yet. Open each one and choose its address from the suggestions:'}),el('p',{className:'row'},...miss.map(a=>el('button',{textContent:title(a),onclick(){reopen(a)}})))]:[]),...(all.length?[]:[el('p',{textContent:'Nothing to show yet. Add a listing and it will appear here.'})]))}
 const answered=(a,id)=>{const v=a.q[id];return!!v&&!!(v.c||v.a||v.d)};
 const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k)?/i);return m?m[1]*(m[2]?1000:1):Infinity};
 function table(){
@@ -480,6 +482,7 @@ $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only
 $('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(!used(a)){toast('Add an address or an answer first');return}
  a.done='1';go('sum');toast('Visit saved',()=>{a.done='';openApt(a)})};
 $('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
+ if(isPlan(a)){go('list');toast('Listing saved');return}
  const was=a.date,n=new Date();if(was===new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10))a.date='';a.plan='1';go('list');toast('Saved to Listings',()=>{a.plan='';a.date=was;openApt(a)})};
 $('del').onclick=()=>{const a=cur();if(!used(a)){closeTab(a);return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
