@@ -49,6 +49,9 @@ thead th:first-child{left:0;z-index:3;min-width:120px}
 tr.sec th{background:var(--panel);font-size:14px}
 thead button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
 select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);width:100%}
+#where{margin-top:0}#where button{min-height:36px;padding:4px 12px;margin-left:8px}
+.pickapt{display:flex;gap:10px;align-items:center;padding:8px 0}.pickapt input{width:24px;height:24px;margin:0;accent-color:var(--brick)}
+#share h2:first-child{margin-top:0}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
@@ -58,7 +61,9 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <section id="cmp" hidden><h2 style="margin-top:0">Compare apartments</h2><p id="cmpmsg" class="soft"></p>
  <div class="row"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
  <div id="cmpbox" tabindex="0" role="region" aria-label="Comparison table"></div></section>
+ <section id="share" hidden></section>
  <div id="one">
+ <p id="where" class="soft"></p>
  <div id="addrbox"><label class="f">Address<input id="addr" autocomplete="off" placeholder="Start typing, e.g. 123 East 10 Street, Manhattan"></label><div id="sugg"></div></div>
  <div class="row">
   <label class="f">Apartment number<input id="unit" autocomplete="off"></label>
@@ -74,7 +79,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <form id="addq" class="row" style="margin-top:20px"><label class="f">Add your own question (appears for every apartment)<input id="newq" autocomplete="off"></label><label class="f" style="flex:0 1 170px">Answer type<select id="newk"><option value="">Text</option><option value="yn">Yes / No</option><option value="num">Number</option></select></label><button class="main">Add</button></form>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
  <p class="row" style="margin-top:16px"><button id="copy">Copy summary</button><button id="del">Delete this apartment</button></p>
- <p class="soft">Your answers are saved only in this browser on this device. Addresses you type are sent to New York City's address and open data services to look up the building.</p>
+ <p class="soft">Your answers are saved only in this browser on this device, unless you share them. Shared apartments are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building.</p>
  </div>
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
@@ -144,13 +149,14 @@ for(const a of S.apts){
  for(const[id,v]of Object.entries(a.q)){const t=TYPES[id];if(!t||!v.a)continue;
   if(Array.isArray(t)?!t.includes(v.a):!/^\d+(\.\d*)?$/.test(v.a)){const c=String(v.a).trim(),m=c.replace(/[$,%]/g,''),o=Array.isArray(t)&&t.find(x=>x.toLowerCase()===c.toLowerCase());
    if(o)v.a=o;else if(!Array.isArray(t)&&/^\d+(\.\d+)?$/.test(m))v.a=m;else{v.d=[v.d,c].filter(Boolean).join(' ');v.a=''}}}}
+let listSig='',listDirty=false;const sig=()=>JSON.stringify(S.custom);
 let only=false,seq=0,timer,toastT;
 const type=id=>TYPES[id]||{num:'#',yn:YN}[S.custom.find(c=>c.id===id)?.k];
 const digits=(v,dec)=>{v=String(v).replace(/[^\d.]/g,'');const i=v.indexOf('.');return i<0?v:dec?v.slice(0,i+1)+v.slice(i+1).replace(/\./g,''):v.slice(0,i)};
 const num=(v,t)=>v===''||isNaN(v)?String(v):t==='$'?'$'+Number(v).toLocaleString('en-US'):t==='%'?v+'%':String(v);
 const answer=(a,id)=>{const v=a.q[id]||{};return[v.a?num(v.a,type(id)):'',(v.d||'').trim()].filter(Boolean).join(' - ')};
 const cur=()=>S.apts.find(a=>a.id===S.cur)||S.apts[0];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}queue()}
 const title=a=>(a.b?.name||a.addr||'New apartment')+(a.unit?' #'+a.unit.replace(/^(apt|apartment|unit|#)\.?\s*/i,''):'');
 const groups=()=>S.custom.length?[...GROUPS,['Your questions',S.custom.map(c=>[c.id,c.t])]]:GROUPS;
 const day=s=>{if(!s)return'unknown date';const[y,m,d]=s.slice(0,10).split('-');return new Date(y,m-1,d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})};
@@ -159,17 +165,18 @@ function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementC
 
 function tabs(){
  const cb=el('button',{textContent:'Compare',onclick(){S.view='compare';save();render()}});cb.setAttribute('aria-current',S.view==='compare');
- $('tabs').replaceChildren(cb,...S.apts.map(a=>{const b=el('button',{textContent:title(a),onclick(){S.cur=a.id;S.view='';save();render()}});b.setAttribute('aria-current',S.view!=='compare'&&a.id===cur().id);return b}),
+ const sb=el('button',{textContent:'Share',onclick(){S.view='share';save();render()}});sb.setAttribute('aria-current',S.view==='share');
+ $('tabs').replaceChildren(cb,sb,...S.apts.map(a=>{const b=el('button',{textContent:title(a),onclick(){S.cur=a.id;S.view='';save();render()}});b.setAttribute('aria-current',!S.view&&a.id===cur().id);return b}),
  el('button',{textContent:'+ Add apartment',onclick(){const a=blank();S.apts.push(a);S.cur=a.id;S.view='';save();render();$('addr').focus()}}));
 }
 function count(){const ids=groups().flatMap(g=>g[1].map(q=>q[0])),n=ids.filter(i=>cur().q[i]?.c).length;$('count').textContent=`${n} of ${ids.length} checked`;$('bar').max=ids.length;$('bar').value=n}
 function list(){
- const a=cur();
+ const a=cur();listSig=sig();listDirty=false;
  $('list').replaceChildren(...groups().map(([name,qs])=>{
   const show=qs.filter(q=>!only||!a.q[q[0]]?.c);if(!show.length)return'';
   return el('section',{},el('h3',{textContent:name}),...show.map(([id,text,why])=>{
    const v=a.q[id]||{},box=el('input',{type:'checkbox',id:'c-'+id,checked:!!v.c});
-   const row=el('div',{className:'q'+(v.c?' done':'')});
+   const row=el('div',{className:'q'+(v.c?' done':'')});row.dataset.id=id;
    box.onchange=()=>{(a.q[id]??={}).c=box.checked;row.classList.toggle('done',box.checked);save();count();if(only)list()};
    const t=type(id),pick=Array.isArray(t),put=(k,x)=>{(a.q[id]??={})[k]=x;save()};let ans,more=null;
    if(pick)ans=el('select',{className:'ans',onchange(){put('a',ans.value);show2()}},el('option',{value:'',textContent:'Choose an answer'}),...t.map(o=>el('option',{value:o,textContent:o})));
@@ -250,11 +257,12 @@ function roach(){
  }
  $('roach').replaceChildren(...out);
 }
-function render(){const a=cur();seq++;$('sugg').replaceChildren();for(const k of['addr','unit','rent','date','rating','notes'])$(k).value=a[k]||'';const c=S.view==='compare';$('cmp').hidden=!c;$('one').hidden=c;document.querySelector('main').classList.toggle('wide',c);tabs();roach();list();count();if(c)compare()}
+function render(){const a=cur();seq++;$('sugg').replaceChildren();for(const k of['addr','unit','rent','date','rating','notes'])$(k).value=a[k]||'';const c=S.view==='compare';$('cmp').hidden=!c;$('one').hidden=!!S.view;$('share').hidden=S.view!=='share';document.querySelector('main').classList.toggle('wide',c);tabs();roach();list();count();if(c)compare();if(S.view==='share')shareView();where()}
 const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k)?/i);return m?m[1]*(m[2]?1000:1):Infinity};
+const used=a=>!!(a.addr||a.unit||a.rent||a.date||a.rating||a.notes||Object.values(a.q).some(v=>v.c||v.a||v.d));
 function table(){
  const k=S.sort,score=a=>k==='rent'?money(a.rent):k==='rating'?-(a.rating||0):k==='roach'?(a.res?a.res.n+a.res.v:Infinity):0;
- const A=S.apts.filter(a=>a.addr||a.unit||a.rent||a.date||a.rating||a.notes||Object.values(a.q).some(v=>v.c||v.a||v.d)).map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0]),q=score(y[0]);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
+ const A=S.apts.filter(used).map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0]),q=score(y[0]);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
  const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
  const rows=[['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
@@ -280,13 +288,132 @@ $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='E
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
 for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
-$('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t,k:$('newk').value});$('newq').value='';save();list();count()};
-$('del').onclick=()=>{const a=cur(),i=S.apts.indexOf(a);S.apts.splice(i,1);let temp;if(!S.apts.length)S.apts.push(temp=blank());S.cur=S.apts[Math.max(0,i-1)].id;save();render();scrollTo(0,0);toast('Apartment deleted',()=>{if(temp&&!temp.addr&&!temp.notes&&!Object.keys(temp.q).length)S.apts=S.apts.filter(x=>x!==temp);S.apts.splice(i,0,a);S.cur=a.id;save();render()})};
+$('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t,k:$('newk').value,s:!!S.room});$('newq').value='';save();list();count()};
+$('del').onclick=()=>{const a=cur(),i=S.apts.indexOf(a);S.apts.splice(i,1);let temp;const was=a.shared&&S.room?.code;if(was)S.room.gone.push(a.id);if(!S.apts.length)S.apts.push(temp=blank());S.cur=S.apts[Math.max(0,i-1)].id;save();render();scrollTo(0,0);toast(was?'Apartment deleted for everyone sharing it':'Apartment deleted',()=>{if(was&&S.room?.code===was)S.room.gone=S.room.gone.filter(x=>x!==a.id);else a.shared=false;if(temp&&!temp.addr&&!temp.notes&&!Object.keys(temp.q).length)S.apts=S.apts.filter(x=>x!==temp);S.apts.splice(i,0,a);S.cur=a.id;save();render()})};
 $('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(a.rent)L.push('Rent: '+num(a.rent,'$'));if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
  L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
  for(const[g,qs]of groups()){const w=qs.filter(q=>a.q[q[0]]?.c||answer(a,q[0]));if(w.length)L.push('',g,...w.map(q=>`${a.q[q[0]].c?'[x]':'[ ]'} ${q[1]}${answer(a,q[0])?': '+answer(a,q[0]):''}`))}
  if(a.notes)L.push('','Notes: '+a.notes);
  clip(L.join('\n'),'Summary copied')};
-render();
+
+// ---- Sharing. Only apartments marked shared are sent. Local data is flattened to paths and compared with the
+// last known online copy (S.room.base), so unsent edits survive closing the page and merge field by field.
+const DB='https://apartment-visits-default-rtdb.firebaseio.com/rooms/',HOME='https://sophiage1.github.io/apartment-visits/';
+const FIELDS={addr:300,unit:50,rent:50,date:20,rating:5,notes:20000};
+for(const[k,n]of Object.entries(FIELDS))$(k).maxLength=n;$('newq').maxLength=500;
+let es,esCode,srv,live=false,last=0,pushT,retryT,busy=false,trouble=false,joining=null,roachSig='';
+const okId=x=>/^\w{1,40}$/.test(x)&&x!=='__proto__';
+function flat(){
+ const m={},put=(k,v)=>{if(v!==''&&v!=null&&v!==false)m[k]=v};
+ for(const a of S.apts)if(a.shared){const p='apts/'+a.id+'/';put(p+'on','1');
+  for(const[k,n]of Object.entries(FIELDS))put(p+k,String(a[k]||'').slice(0,n));
+  if(a.b)put(p+'b',JSON.stringify(a.b));if(a.res)put(p+'res',JSON.stringify(a.res));
+  for(const[q,v]of Object.entries(a.q)){put(p+'q/'+q+'/c',!!v.c);put(p+'q/'+q+'/a',String(v.a||'').slice(0,2500));put(p+'q/'+q+'/d',String(v.d||'').slice(0,2500))}}
+ for(const id of S.room?.gone||[])put('apts/'+id+'/gone',true);
+ for(const c of S.custom)if(c.s)put('custom/'+c.id,JSON.stringify({t:c.t,k:c.k||''}));
+ return m}
+function leaves(t,p='',m={}){if(t&&typeof t==='object')for(const k in t)leaves(t[k],p?p+'/'+k:k,m);else if(t!=null)m[p]=t;return m}
+const diff=(a,b)=>{const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(a[k]!==b[k])o[k]=a[k]??null;return o};
+const parse=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch{return null}};
+const str=x=>typeof x==='string'?x:'',N=x=>Number(x)||0,arr=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[];
+const cleanB=b=>b&&{name:str(b.name),boro:str(b.boro),zip:str(b.zip),bbl:str(b.bbl),bin:str(b.bin)};
+const cleanRes=r=>r&&{at:N(r.at),n:N(r.n),year:N(r.year),yr:Object.fromEntries(Object.entries(r.yr||{}).map(([k,v])=>[k,N(v)])),mice:N(r.mice),bed:N(r.bed),recent:arr(r.recent).map(x=>({d:str(x.d),a:str(x.a),s:str(x.s),r:str(x.r)})),v:N(r.v),open:N(r.open),units:arr(r.units).map(x=>({d:str(x.d),u:str(x.u),a:str(x.a),s:str(x.s)}))};
+function apply(m){
+ const by={},cust={};
+ for(const k in m){const[t,id,...f]=k.split('/');if(!okId(id||''))continue;if(t==='custom')cust[id]=parse(m[k]);else if(t==='apts')(by[id]??={})[f.join('/')]=m[k]}
+ S.room.gone=Object.keys(by).filter(id=>by[id].gone);
+ S.apts=S.apts.filter(a=>!a.shared||(by[a.id]&&!by[a.id].gone));
+ for(const id of Object.keys(by).sort()){const f=by[id];if(f.gone)continue;
+  let a=S.apts.find(x=>x.id===id&&x.shared);if(!a){a={...blank(),id,shared:true};S.apts.push(a)}
+  for(const k in FIELDS)a[k]=str(f[k]);
+  a.b=cleanB(parse(f.b));a.res=cleanRes(parse(f.res));a.q={};
+  for(const k in f){const[q,i,x]=k.split('/');if(q==='q'&&okId(i)&&'cad'.includes(x))(a.q[i]??={})[x]=x==='c'?!!f[k]:str(f[k])}}
+ S.custom=S.custom.filter(c=>!c.s||cust[c.id]);
+ for(const id of Object.keys(cust).sort()){const v=cust[id];if(!v)continue;const c=S.custom.find(c=>c.id===id);if(c)Object.assign(c,{t:str(v.t),k:str(v.k),s:true});else S.custom.push({id,t:str(v.t),k:str(v.k),s:true})}
+ if(!S.apts.length)S.apts.push(blank())}
+function merge(server){
+ const now=flat(),mine=diff(now,S.room.base),m={...server};
+ for(const k in mine)if(mine[k]===null)delete m[k];else m[k]=mine[k];
+ S.room.base=server;
+ if(Object.keys(diff(m,now)).length){const id=cur()?.id;apply(m);save();if(S.apts.some(a=>a.id===id))refresh();else{S.cur=S.apts[0].id;render()}}else save();
+ status()}
+function queue(){if(S.room){clearTimeout(pushT);pushT=setTimeout(push,700);status()}}
+const pending=()=>S.room?diff(flat(),S.room.base):{};
+async function push(){
+ if(!S.room||!live||busy)return;const d=pending(),code=S.room.code;if(!Object.keys(d).length){trouble=false;status();return}
+ busy=true;let wait=2500;
+ try{const x=await fetch(DB+code+'.json',{method:'PATCH',body:JSON.stringify(d)});trouble=!x.ok;if(!x.ok)wait=15000}catch{wait=8000}
+ busy=false;clearTimeout(pushT);if(S.room?.code===code)pushT=setTimeout(push,wait);status()}
+function setIn(path,v){const k=path.split('/').filter(Boolean);if(!k.length){srv=v;return}if(!srv||typeof srv!=='object')srv={};let o=srv;for(const x of k.slice(0,-1)){if(!o[x]||typeof o[x]!=='object')o[x]={};o=o[x]}if(v===null)delete o[k.at(-1)];else o[k.at(-1)]=v}
+function connect(){
+ clearTimeout(retryT);es?.close();es=null;live=false;esCode=S.room?.code;if(!esCode)return;
+ const e=es=new EventSource(DB+esCode+'.json');last=Date.now();
+ const got=(ev,patch)=>{if(e!==es||!S.room)return;last=Date.now();const{path,data}=JSON.parse(ev.data);
+  if(patch)for(const k in data)setIn(path+'/'+k,data[k]);else setIn(path,data);
+  if(srv?.ended||(srv==null&&Object.keys(S.room.base).length)){detach();render();toast('Sharing was stopped. You still have your own copy.');return}
+  live=true;merge(leaves(srv));push()};
+ e.addEventListener('put',ev=>got(ev));e.addEventListener('patch',ev=>got(ev,true));e.addEventListener('keep-alive',()=>last=Date.now());
+ const down=()=>{if(e!==es)return;live=false;status();if(e.readyState===2){clearTimeout(retryT);retryT=setTimeout(connect,8000)}};
+ e.onerror=down;e.addEventListener('cancel',()=>{e.close();down()});status()}
+function detach(){ // keep private copies, with new ids so they can never be confused with the shared ones
+ for(const a of S.apts)if(a.shared){const c=a.id===S.cur;a.id=uid();a.shared=false;if(c)S.cur=a.id}
+ for(const c of S.custom)c.s=false;S.room=null;srv=null;clearTimeout(pushT);connect();save()}
+function status(){const t=$('sync');if(t){t.textContent=!live?'Offline. Your changes are saved here and will sync when you reconnect.':trouble?'Some changes aren\'t syncing yet. The app will keep trying.':Object.keys(pending()).length?'Syncing…':'Connected. Everything is up to date.'}}
+function where(){const a=cur();$('where').replaceChildren(a.shared?'Shared: everyone with your private link can see and edit this apartment.':'Only on this device.');
+ if(S.room&&!a.shared)$('where').append(el('button',{textContent:'Add to shared apartments',onclick(){a.shared=true;save();render();toast('Added to your shared apartments')}}))}
+function refresh(){ // show someone else's edits without disturbing the field being typed in
+ if(S.view){if(S.view==='compare')compare();else if(!$('share').contains(document.activeElement))shareView();tabs();return}
+ const a=cur(),on=document.activeElement;for(const k in FIELDS)if($(k)!==on&&$(k).value!==(a[k]||''))$(k).value=a[k]||'';
+ tabs();where();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
+ if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
+ for(const row of $('list').querySelectorAll('.q')){const v=a.q[row.dataset.id]||{},[x,more]=row.querySelectorAll('.ans'),box=row.querySelector('[type=checkbox]');
+  box.checked=!!v.c;row.classList.toggle('done',!!v.c);if(x!==on)x.value=v.a||'';if(more){if(more!==on)more.value=v.d||'';more.hidden=!x.value&&!more.value&&more!==on}}
+ count()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.room&&!S.view){if(listDirty&&!$('list').contains(document.activeElement))list();refresh()}}));
+const link=()=>(location.protocol==='file:'?HOME:location.origin+location.pathname)+'#share='+S.room.code;
+async function create(ids){
+ const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',code=[...crypto.getRandomValues(new Uint32Array(24))].map(n=>abc[n%62]).join('');
+ for(const a of S.apts)a.shared=ids.includes(a.id);for(const c of S.custom)c.s=true;S.room={code,base:{},gone:[]};
+ try{const x=await fetch(DB+code+'.json',{method:'PATCH',body:JSON.stringify(flat())});if(!x.ok)throw 0;srv=null;connect();save();render()}
+ catch{for(const a of S.apts)a.shared=false;for(const c of S.custom)c.s=false;S.room=null;save();render();toast('Couldn\'t create the link. Check your connection and try again.')}}
+async function offer(code){
+ S.view='share';if(S.room?.code===code){render();return}
+ try{const x=await fetch(DB+code+'.json');if(!x.ok)throw 0;const t=await x.json();if(!t||t.ended){render();toast('That link has been turned off or doesn\'t exist.');return}
+  joining={code,t,names:Object.values(t.apts||{}).filter(a=>a&&!a.gone).map(a=>title({b:parse(a.b),addr:str(a.addr),unit:str(a.unit)}))};render()}
+ catch{render();toast('Couldn\'t open the shared link. Check your connection and try again.')}}
+function join(){
+ const{code,t}=joining;joining=null;if(S.room)detach();S.apts=S.apts.filter(used);S.room={code,base:{},gone:[]};merge(leaves(t));
+ S.cur=(S.apts.find(a=>a.shared)||S.apts[0]).id;S.view='';srv=null;connect();save();render();toast('You\'re now sharing these apartments')}
+function shareView(){
+ const b=$('share'),btn=(t,f,m)=>el('button',{textContent:t,onclick:f,className:m?'main':''}),P=(t,c='')=>el('p',{textContent:t,className:c});
+ if(joining){b.replaceChildren(el('h2',{textContent:'Edit these apartments together?'}),el('ul',{},...joining.names.map(n=>el('li',{textContent:n}))),
+  P('Everyone with the link can see and change these apartments. Your own apartments stay only on this device.'),
+  S.room?P('You\'re already sharing another list. Joining this one disconnects you from it, and you keep your own copy.','bad'):'',
+  el('p',{className:'row'},btn('Join',join,true),btn('Not now',()=>{joining=null;render()})));return}
+ if(!S.room){
+  const A=S.apts.filter(used),boxes=A.map(a=>el('input',{type:'checkbox',checked:true,value:a.id}));
+  const inp=el('input',{autocomplete:'off',placeholder:'Paste the link here'});
+  b.replaceChildren(el('h2',{textContent:'Househunting with someone?'}),P('Choose the apartments to share. You\'ll get a private link to send them, and you can both edit. Everything else stays only on this device.'),
+   ...(A.length?A.map((a,i)=>el('label',{className:'pickapt'},boxes[i],title(a))):[P('Add an apartment first, then come back here to share it.')]),
+   P('Anyone with the link can see and edit the address, rent, notes and answers'+(S.custom.length?', including questions you added':'')+'. Only send it to people you trust.','soft'),
+   ...(A.length?[btn('Create private link',e=>{const ids=boxes.filter(x=>x.checked).map(x=>x.value);if(!ids.length){toast('Choose at least one apartment');return}e.target.disabled=true;e.target.textContent='Creating…';create(ids)},true)]:[]),
+   el('h3',{textContent:'Did someone send you a link?'}),P('If you use this app from your home screen, paste their link here.','soft'),
+   el('form',{className:'row',onsubmit(e){e.preventDefault();const m=inp.value.match(/share=([A-Za-z0-9]{24})(?![A-Za-z0-9])/);if(m)offer(m[1]);else toast('That doesn\'t look like a shared link')}},el('label',{className:'f'},'Shared link',inp),el('button',{textContent:'Open'})));return}
+ const url=el('input',{readOnly:true,value:link(),onfocus(){this.select()}}),mine=S.apts.filter(a=>!a.shared&&used(a));let sure=false;
+ b.replaceChildren(el('h2',{textContent:'Shared apartments'}),el('p',{id:'sync',className:'soft'}),el('label',{className:'f'},'Private link',url),
+  el('p',{className:'row'},btn('Copy link',()=>clip(link(),'Link copied'),true),navigator.share?btn('Send link',()=>navigator.share({title:'Apartment visits',url:link()}).catch(()=>{})):''),
+  P('Anyone with this link can see and edit the apartments below.','soft'),el('ul',{},...S.apts.filter(a=>a.shared).map(a=>el('li',{textContent:title(a)}))),
+  ...(mine.length?[el('h3',{textContent:'Only on this device'}),...mine.map(a=>el('p',{className:'pickapt'},el('span',{textContent:title(a),style:'flex:1'}),btn('Share this one',()=>{a.shared=true;save();render()})))]:[]),
+  el('h3',{textContent:'Finished sharing?'}),P('Stopping deletes the online copy. Everyone keeps their own copy, but it no longer syncs.','soft'),
+  el('p',{className:'row'},btn('Stop sharing for everyone',async e=>{if(!sure){sure=true;e.target.textContent='Tap again to stop for everyone';return}e.target.disabled=true;
+   try{const x=await fetch(DB+S.room.code+'.json',{method:'PUT',body:JSON.stringify({ended:Date.now()})});if(!x.ok)throw 0;if(S.room){detach();render();toast('Sharing stopped and the online copy deleted')}}catch{if(S.room){render();toast('Couldn\'t stop sharing. Check your connection and try again.')}}}),
+   btn('Leave on this device only',()=>{detach();render();toast('You left. You still have your own copy.')})));
+ status()}
+function readHash(){const m=location.hash.match(/^#share=([A-Za-z0-9]{24})$/);if(m){history.replaceState(null,'',location.pathname+location.search);offer(m[1])}}
+addEventListener('hashchange',readHash);
+addEventListener('online',()=>{if(S.room)connect()});addEventListener('offline',()=>{live=false;status()});
+document.addEventListener('visibilitychange',()=>{if(!S.room)return;if(document.hidden)push();else if(!live||Date.now()-last>45000)connect()});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);if(S.room?.code!==esCode){srv=null;connect()}render()}});
+render();if(S.room)connect();readHash();
 }
 </script></body></html>
