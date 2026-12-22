@@ -4,6 +4,13 @@
 <title>Apartment visits</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--ink:light-dark(#231815,#f6ebe6);--soft:light-dark(#6d5b55,#c0aaa2);--line:light-dark(#ddd0ca,#4a3832);--panel:light-dark(#f8efeb,#281d1a);--brick:#96321f;--link:light-dark(#96321f,#f09a83);--bad:light-dark(#b3180f,#ff8f80);--field:light-dark(#fff,#15100e)}
+:root{--deep:#6f2114;--saved:#1d5f94}
+[data-theme=blue]{--brick:#1f5082;--deep:#153a60;--saved:#a34a1f;--link:light-dark(#1f5082,#8fc0ee);--bg:light-dark(#fff,#10161d);--ink:light-dark(#152029,#e8eff6);--soft:light-dark(#52616e,#a3b2c0);--line:light-dark(#cdd8e2,#334252);--panel:light-dark(#edf3f8,#1a242e);--field:light-dark(#fff,#0c1117)}
+[data-theme=green]{--brick:#27623f;--deep:#1a472d;--saved:#6b4fa0;--link:light-dark(#27623f,#8fd0a8);--bg:light-dark(#fff,#111813);--ink:light-dark(#17221b,#e9f2ec);--soft:light-dark(#54645a,#a5b6ab);--line:light-dark(#cddbd2,#35463b);--panel:light-dark(#eef5f0,#1b261f);--field:light-dark(#fff,#0d130f)}
+[data-theme=plum]{--brick:#6b3472;--deep:#4c2352;--saved:#27696b;--link:light-dark(#6b3472,#dda6e4);--bg:light-dark(#fff,#19121a);--ink:light-dark(#241826,#f3eaf4);--soft:light-dark(#66566a,#b9a8bd);--line:light-dark(#dccfdf,#473a4a);--panel:light-dark(#f6eff7,#261c28);--field:light-dark(#fff,#130d14)}
+#themes{position:absolute;right:0;top:52px;z-index:15;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0005;padding:6px;width:170px}
+header .bar #themes button{display:flex;gap:10px;align-items:center;width:100%;border:0;color:var(--ink);text-align:left}header .bar #themes button[aria-pressed=true]{background:var(--panel);font-weight:600}
+#themes i{width:20px;height:20px;border-radius:10px;flex:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
 header{background:var(--brick);color:#fff;padding:20px 16px 0}
@@ -11,7 +18,7 @@ header>div,main{max-width:860px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
-header .bar{display:flex;gap:12px;align-items:center;margin-bottom:14px}header h1{flex:1;margin:0;font-size:26px;overflow-wrap:anywhere}
+header .bar{position:relative;display:flex;gap:12px;align-items:center;margin-bottom:14px}header h1{flex:1;margin:0;font-size:26px;overflow-wrap:anywhere}
 header .bar button{flex:none;background:none;border:1px solid #fff9;color:#fff}
 #side{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:86vw;z-index:20;background:var(--bg);border-right:1px solid var(--line);padding:18px 14px;overflow-y:auto}
 #side h2{margin:0;flex:1}#side .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}#side .foot{display:grid;gap:8px;margin-top:16px}
@@ -25,11 +32,11 @@ header .bar button{flex:none;background:none;border:1px solid #fff9;color:#fff}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
 #tabs{display:flex;gap:6px;overflow-x:auto}
-#tabs>*{flex:none}.vt{display:flex;background:#6f2114;border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
-#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:#6f2114;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs>*{flex:none}.vt{display:flex;background:var(--deep);border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
+#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
 #tabs{scrollbar-width:none}
-@media(max-width:480px){#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
+@media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px}
@@ -72,17 +79,17 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 [hidden]{display:none!important}
 .place{border-bottom:1px solid var(--line);padding:14px 0}.place h3{margin:0}.place h3 button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
 .place{display:flex;gap:12px;align-items:center}.place>div{flex:1}.place>button{flex:none}
-.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}.tag.pr{background:var(--brick);border-color:var(--brick);color:#fff}.tag.plan{background:#1d5f94;border-color:#1d5f94;color:#fff}.tag+.tag{margin-left:6px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}.tag.pr{background:var(--brick);border-color:var(--brick);color:#fff}.tag.plan{background:var(--saved);border-color:var(--saved);color:#fff}.tag+.tag{margin-left:6px}
 
 .seg{display:inline-flex;margin:8px 0 12px}.seg button{border-radius:8px 0 0 8px}.seg button+button{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:600}
 #map{height:62vh;min-height:320px;border:1px solid var(--line);border-radius:10px;isolation:isolate;margin:8px 0}
-.pin{width:auto!important;height:auto!important}.pin span{position:absolute;transform:translate(-50%,-100%);background:#96321f;color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #0007}
-.pin span.plan,.key.plan{background:#1d5f94}.key{display:inline-block;width:12px;height:12px;border-radius:6px;background:#96321f;margin:0 6px 0 0}.key.plan{margin-left:16px}
-#map .leaflet-popup-content{font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#231815}#map .leaflet-popup-content p{margin:2px 0}#map .leaflet-popup-content button{color:#231815;background:#f8efeb;border-color:#ddd0ca;margin:6px 6px 0 0}#map .leaflet-popup-content a{color:#96321f}
+.pin{width:auto!important;height:auto!important}.pin span{position:absolute;transform:translate(-50%,-100%);background:var(--brick);color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #0007}
+.pin span.plan,.key.plan{background:var(--saved)}.key{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--brick);margin:0 6px 0 0}.key.plan{margin-left:16px}
+#map .leaflet-popup-content{font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#231815}#map .leaflet-popup-content p{margin:2px 0}#map .leaflet-popup-content button{color:#231815;background:#f8efeb;border-color:#ddd0ca;margin:6px 6px 0 0}#map .leaflet-popup-content button.main{color:#fff;background:var(--brick)}#map .leaflet-popup-content a{color:var(--brick)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
-<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false">&#9776; Projects</button><h1 id="pn"></h1><button id="sharebtn">Share</button></div><nav id="tabs" aria-label="Sections"></nav></div></header>
+<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false" aria-label="Projects">&#9776;<span class="lbl"> Projects</span></button><h1 id="pn"></h1><button id="themebtn" aria-label="Theme" aria-expanded="false" aria-controls="themes">&#9680;<span class="lbl"> Theme</span></button><button id="sharebtn">Share</button><div id="themes" role="group" aria-label="Color theme" hidden></div></div><nav id="tabs" aria-label="Sections"></nav></div></header>
 <aside id="side" aria-label="Projects" hidden><div class="top"><h2>Projects</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add project</button><button id="joinproj">Open a shared project link</button></div></aside><div id="shade" hidden></div>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
@@ -108,8 +115,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <div id="qs"><h2>Questions and checks</h2>
  <p id="count" class="soft"></p><progress id="bar" aria-label="Checklist progress"></progress>
  <p><button id="filter" aria-pressed="false">Show only unchecked</button></p>
- <div id="list"></div>
- <form id="addq" class="row" style="margin-top:20px"><label class="f">Add your own question (appears for every apartment in this project)<input id="newq" autocomplete="off"></label><label class="f" style="flex:0 1 170px">Answer type<select id="newk"><option value="">Text</option><option value="yn">Yes / No</option><option value="num">Number</option></select></label><button class="main">Add</button></form></div>
+ <div id="list"></div></div>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
  <p style="margin-top:20px"><button id="finish" class="main" style="width:100%">Finish visit</button></p>
  <p><button id="later" style="width:100%">Save for later</button></p>
@@ -214,9 +220,9 @@ function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementC
 function go(view,more={}){$('toast').hidden=true;Object.assign(S,more,{view});save();render();scrollTo(0,0)}
 function tabs(){
  const n=$('tabs'),at=n.scrollLeft,b=(t,on,f)=>{const e=el('button',{textContent:t,onclick:f});e.setAttribute('aria-current',!!on);return e};
- const A=S.apts.filter(a=>a.p===S.proj&&used(a)),c=k=>k?` (${k})`:'';
+ 
  $('pn').textContent=pname(S.proj);document.title=pname(S.proj)+' - Apartment visits';$('sharebtn').textContent=proj(S.proj)?.code?'Shared':'Share';
- n.replaceChildren(b('Listings'+c(A.length),S.view==='list',()=>go('list')),b('Summary'+c(A.filter(a=>!isPlan(a)).length),S.view==='sum',()=>go('sum')),
+ n.replaceChildren(b('Listings',S.view==='list',()=>go('list')),b('Summary',S.view==='sum',()=>go('sum')),
   ...S.tabs.map(id=>S.apts.find(a=>a.id===id)).filter(a=>a&&a.p===S.proj).map(a=>{const on=S.view==='apt'&&S.open===a.id,x=el('button',{className:'x',textContent:'×',onclick(){closeTab(a)}});x.setAttribute('aria-label','Close '+short(a));return el('span',{className:'vt'+(on?' on':'')},b(short(a),on,()=>openApt(a)),x)}));
  n.scrollLeft=at;const o=n.querySelector('[aria-current=true]');if(o){const p=o.closest('.vt')||o,l=p.offsetLeft-n.offsetLeft;if(l<n.scrollLeft)n.scrollLeft=l;else if(l+p.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=l+p.offsetWidth-n.clientWidth}
 }
@@ -226,6 +232,13 @@ function closeTab(a){
  S.tabs=S.tabs.filter(x=>x!==a.id);if(!used(a))S.apts=S.apts.filter(x=>x!==a);
  if(S.view==='apt'&&S.open===a.id)go('list');else{save();tabs()}
  if(used(a)&&inProg(a))toast('Tab closed. This visit is still in Listings.')}
+// ---- Color theme, kept on this device only
+const THEMES=[['','Brick','#96321f'],['blue','Blue','#1f5082'],['green','Green','#27623f'],['plum','Plum','#6b3472']];
+function theme(){const t=THEMES.some(x=>x[0]===S.theme)?S.theme:'';document.documentElement.dataset.theme=t;
+ $('themes').replaceChildren(...THEMES.map(([id,n,c])=>{const i=el('i');i.style.background=c;const b=el('button',{onclick(){S.theme=id;save();theme();themeMenu(false)}},i,n);b.setAttribute('aria-pressed',id===t);return b}))}
+function themeMenu(on){const was=!$('themes').hidden;$('themes').hidden=!on;$('themebtn').setAttribute('aria-expanded',on);if(on)$('themes').querySelector('[aria-pressed=true]').focus();else if(was)$('themebtn').focus()}
+$('themebtn').onclick=()=>themeMenu($('themes').hidden);
+document.addEventListener('click',e=>{if(!$('themes').hidden&&!e.target.closest('#themes,#themebtn')){$('themes').hidden=true;$('themebtn').setAttribute('aria-expanded',false)}});
 // ---- Projects sidebar
 let editing=false;
 function sidebar(open){const on=open??$('side').hidden;$('side').hidden=$('shade').hidden=!on;document.body.classList.toggle('side',on);$('menu').setAttribute('aria-expanded',on);if(on)side();else{editing=false;$('menu').focus()}if(map)setTimeout(()=>map.invalidateSize())}
@@ -250,7 +263,7 @@ $('editproj').onclick=()=>{editing=!editing;side()};
 $('addproj').onclick=()=>{const P=newProject();S.projects.push(P);editing=true;go('list',{proj:P.id});side();const i=$('plist').querySelector(`[data-p="${P.id}"]`);i.focus();i.select()};
 $('joinproj').onclick=()=>{go('new');if(narrow())sidebar(false)};
 $('sharebtn').onclick=()=>go('project');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('side').hidden)sidebar(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('themes').hidden)themeMenu(false);else if(e.key==='Escape'&&!$('side').hidden)sidebar(false)});
 function count(){const ids=groups().flatMap(g=>g[1].map(q=>q[0])),n=ids.filter(i=>cur().q[i]?.c).length;$('count').textContent=`${n} of ${ids.length} checked`;$('bar').max=ids.length;$('bar').value=n}
 function list(){
  const a=cur();listSig=sig();listDirty=false;
@@ -348,7 +361,7 @@ function roach(){
  $('roach').replaceChildren(...out);
 }
 function render(){
- ensure();if(joining)S.view='join';
+ ensure();if((document.documentElement.dataset.theme??null)!==(S.theme||''))theme();if(joining)S.view='join';
  if(!['list','sum','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||S.view==='apt'&&!S.apts.some(a=>a.id===S.open))S.view='list';
  const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;seq++;$('sugg').replaceChildren();
  S.tabs=S.tabs.filter(id=>{const t=S.apts.find(x=>x.id===id);return t&&(inProg(t)||v==='apt'&&id===S.open)}); // saved and finished entries only keep a tab while on screen
@@ -464,7 +477,6 @@ $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='E
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
 for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
-$('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t,k:$('newk').value,p:S.proj});$('newq').value='';save();list();count()};
 $('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(!used(a)){toast('Add an address or an answer first');return}
  a.done='1';go('sum');toast('Visit saved',()=>{a.done='';openApt(a)})};
 $('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
@@ -483,7 +495,7 @@ $('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(
 // the last known online copy (project.base), so unsent edits survive closing the page and merge field by field.
 const DB='https://apartment-visits-default-rtdb.firebaseio.com/rooms/',HOME='https://sophiage1.github.io/apartment-visits/';
 const FIELDS={addr:300,unit:50,rent:50,date:20,rating:5,notes:20000,url:500},HIDDEN=['plan','geo'];
-for(const[k,n]of Object.entries(FIELDS))$(k).maxLength=n;$('newq').maxLength=500;
+for(const[k,n]of Object.entries(FIELDS))$(k).maxLength=n;
 const conns={};let pushT,roachSig='';
 const okId=x=>/^\w{1,40}$/.test(x)&&x!=='__proto__';
 const KNOWN=k=>k in FIELDS||['b','res','gone','done',...HIDDEN].includes(k)||k.startsWith('q/');
