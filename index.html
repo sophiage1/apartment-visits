@@ -14,7 +14,7 @@ header .bar #themes button{background:none;display:flex;gap:10px;align-items:cen
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
 header{background:var(--head);color:var(--on);padding:20px 16px 0}
-header>div,main{max-width:860px;margin:auto}
+html{scrollbar-gutter:stable}header>div,main{max-width:960px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
@@ -25,7 +25,7 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #side .p{display:block;width:100%;text-align:left;border-color:transparent;background:none;margin:2px 0;overflow-wrap:anywhere}#side .p small{display:block;color:var(--soft)}
 #side .p[aria-current=true]{background:var(--panel);border-color:var(--line);font-weight:600}#side .p[aria-current=true] small{font-weight:400}
 #side .ed{border-bottom:1px solid var(--line);padding:10px 0}#side .ed .row{margin-top:8px;gap:6px}
-#plan .head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}#plan h2{margin:0}
+.head{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:14px}.head h2{margin:0}
 #planlist table{width:100%;font-size:16px}#planlist th,#planlist td{min-width:0;max-width:none;vertical-align:middle;white-space:normal;padding:12px 10px}#planlist thead th{position:static;background:none;font-size:14px;color:var(--soft)}
 #planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist tr:not(.manual) td:nth-child(2),#planlist tr:not(.manual) td:nth-child(3){white-space:nowrap;overflow-wrap:normal}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft);margin-bottom:8px}#sortrow select{width:auto;color:var(--ink)}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
@@ -61,7 +61,6 @@ details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:600}
 input[hidden]{display:none}.q.done label b{color:var(--soft)}.q b{font-weight:600}
 .q .x{min-height:32px;padding:2px 10px}
 progress{width:100%;height:10px;accent-color:var(--brick)}
-main.wide{max-width:1240px}
 #cmpbox{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px;margin:14px 0}
 #cmpbox:empty{display:none}
 table{border-collapse:separate;border-spacing:0;font-size:15px}
@@ -96,7 +95,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <section id="plan" hidden><div class="head"><h2>Listings</h2><button id="addlisting" class="main">Add listing</button></div>
  <label id="sortrow">Sort by <select id="psort"><option value="new">Newest added</option><option value="old">Oldest added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option></select></label>
  <div id="planlist"></div></section>
- <section id="cmp" hidden><h2 style="margin-top:0">Summary</h2>
+ <section id="cmp" hidden><div class="head"><h2>Summary</h2></div>
  <div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div><p id="cmpmsg" class="soft"></p>
  <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div>
  <div class="row" id="cmptools"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
@@ -370,7 +369,7 @@ function render(){
  S.tabs=S.tabs.filter(id=>{const t=S.apts.find(x=>x.id===id);return t&&(inProg(t)||v==='apt'&&id===S.open)}); // saved and finished entries only keep a tab while on screen
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
  $('plan').hidden=v!=='list';$('cmp').hidden=v!=='sum';$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
- $('qs').hidden=isPlan(a);openLink(a);document.querySelector('main').classList.toggle('wide',v==='sum');
+ $('qs').hidden=isPlan(a);openLink(a);
  $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!!a.done;$('later').textContent=isPlan(a)?'Save listing':'Save for later';$('later').className=isPlan(a)?'main':'';$('finish').className=isPlan(a)?'':'main';$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
  tabs();if(!$('side').contains(document.activeElement))side();
  if(v==='sum')compare();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
