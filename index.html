@@ -188,6 +188,13 @@ if(!S.seeded){ // starter listings, added once. Units, links and rents are from 
   ['23-15 44 ROAD','11101','4004360001','4619459','40.74876,-73.94398','41Q','5105','lumen-lic/41q'],
   ['28-30 JACKSON AVENUE','11101','4002640017','4596921','40.748483,-73.937925','39G','4056','28_30-jackson-avenue-long_island_city/39g']])
   S.apts.push({...blank(),p:P.id,plan:'1',addr:`${name}, Queens ${zip}`,unit,rent,url:'https://streeteasy.com/building/'+url,b:{name,boro:'Queens',zip,bbl,bin},geo:bbl+':'+geo,notes:'1 bed, 1 bath in Long Island City'})}
+if(!S.shown){ // two starter listings filled in as example visits, added once and only if nobody has touched them. The answers are made up.
+ S.shown=1;const n=new Date(),today=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10),x=(a,d='')=>({c:true,a,d}),ok={c:true};
+ const SHOW={'42-10 27 STREET, Queens 11101':['5','Bright corner living room with great light. The kitchen has a dishwasher and plenty of storage. The bedroom fits a queen and a desk. Closets are on the small side. Top choice so far.',
+   {total:x('4330'),net:x('Actual monthly rent'),upfront:x('8400','First month and security deposit, no broker fee'),term:x('','12 months, can move in February 1'),stab:x('Not sure','Agent will confirm in writing'),increase:x('3'),heat:x('Only hot water included'),laundry:x('In the unit'),super:x('Lives in the building','Repairs usually within a day or two'),roach:x('Never'),look:ok,water:ok,mold:ok,noise:ok,written:ok}],
+  '3 COURT SQUARE, Queens 11101':['3','Beautiful skyline view and right by the subway. The living room is narrow, and the rent goes up once the free month ends.',
+   {total:x('5600'),net:x('Net effective','One month free on a 13-month lease. You actually pay $5,525 a month.'),upfront:x('11050','First month and security deposit'),term:x('','13 months, can move in January 15'),stab:x('Not sure'),increase:x('4'),heat:x('Neither included'),laundry:x('In the building'),super:x('Lives nearby'),look:ok,water:ok,mold:ok,noise:{c:false}}]};
+ for(const a of S.apts){const s=SHOW[a.addr];if(s&&a.plan&&!a.done&&!a.rating&&!a.date&&a.notes==='1 bed, 1 bath in Long Island City'&&!Object.values(a.q).some(v=>v.c||v.a||v.d)&&!S.projects.find(p=>p.id===a.p)?.code)Object.assign(a,{plan:'',done:'1',date:today,rating:s[0],notes:s[1],q:s[2]})}}
 for(const a of S.apts){delete a.sample;if(a.x)delete a.x.sample}for(const P of S.projects)if(P.name==='LIC samples')P.name='LIC 1-bedrooms';
 S.apts=S.apts.filter(a=>used(a)||a.x||S.tabs.includes(a.id));
 for(const a of S.apts)for(const k of['url','plan','geo','added'])if(a.x&&k in a.x){a[k]=String(a.x[k]);delete a.x[k]} // received before this version knew these fields
