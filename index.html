@@ -11,13 +11,11 @@ header>div,main{max-width:860px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
-#projs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:3px}
-#projs button{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #fff9;border-radius:22px;background:none;color:#fff}
-#projs button[aria-pressed=true]{background:#fff;color:#7a2616;font-weight:600}
+#ctx{margin:-6px 0 12px;font-size:15px;overflow-wrap:anywhere}
 #tabs{display:flex;gap:6px;overflow-x:auto}
 #tabs button{flex:none;max-width:230px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:#6f2114;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
-#tabs,#projs{scrollbar-width:none}
+#tabs{scrollbar-width:none}
 @media(max-width:480px){#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -54,12 +52,14 @@ thead th:first-child{left:0;z-index:3;min-width:120px}
 tr.sec th{background:var(--panel);font-size:14px}
 thead button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
 select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);width:100%}
-#top{margin-bottom:14px}#top h2{margin:10px 0}#other h2{margin-top:0}
+#top{margin-bottom:14px}#top h2{margin:10px 0}
 .pickapt{display:flex;gap:10px;align-items:center;padding:8px 0}.pickapt input{width:24px;height:24px;margin:0;accent-color:var(--brick)}
 #share h2:first-child{margin-top:0}
 [hidden]{display:none!important}
 .place{border-bottom:1px solid var(--line);padding:14px 0}.place h3{margin:0}.place h3 button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
-.place .row{margin-top:8px;align-items:center}
+.place{display:flex;gap:12px;align-items:center}.place>div{flex:1}.place>button{flex:none}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);margin-bottom:4px}.tag.pr{background:var(--brick);border-color:var(--brick);color:#fff}
+#going{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:18px}#going span{flex:1}#going button{flex:none}
 .seg{display:inline-flex;margin:8px 0 12px}.seg button{border-radius:8px 0 0 8px}.seg button+button{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:600}
 #map{height:62vh;min-height:320px;border:1px solid var(--line);border-radius:10px;isolation:isolate;margin:8px 0}
 .pin{width:auto!important;height:auto!important}.pin span{position:absolute;transform:translate(-50%,-100%);background:#96321f;color:#fff;border:2px solid #fff;border-radius:14px;padding:3px 9px;font:600 14px/1.3 "Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #0007}
@@ -68,7 +68,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
-<header><div><h1>Apartment visits</h1><nav id="projs" aria-label="Project"></nav><nav id="tabs" aria-label="Sections"></nav></div></header>
+<header><div><h1>Apartment visits</h1><p id="ctx"></p><nav id="tabs" aria-label="Sections"></nav></div></header>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
  <section id="cmp" hidden><h2 style="margin-top:0">Saved apartments</h2>
@@ -76,12 +76,17 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <div id="mapbox" hidden><p class="soft"><i class="key"></i>Visited<i class="key plan"></i>To visit</p><div id="map" role="region" aria-label="Map of apartments"></div><div id="mapmsg"></div></div>
  <div class="row" id="cmptools"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
  <div id="cmpbox" tabindex="0" role="region" aria-label="Comparison table"></div></section>
+ <div id="going" hidden></div>
+ <section id="home" hidden><h2 style="margin-top:0">Projects</h2>
+ <p class="row"><button id="newproj" class="main">New project</button><button id="newind" class="main">Individual listing</button></p>
+ <p class="soft">Use a project to group apartments and share them with someone. An individual listing stays on its own, only on this device.</p>
+ <div id="homelist"></div></section>
  <section id="plan" hidden><h2 style="margin-top:0">To visit</h2>
  <form id="addplan" class="row"><label class="f" style="flex:1 1 260px">StreetEasy link or address<input id="newplan" autocomplete="off" maxlength="600"></label><button class="main">Add</button></form>
+ <p style="margin-top:12px"><button id="fresh">Start new visit without saved listing</button></p>
  <div class="row" id="plantools" style="margin-top:14px"><label class="f" style="flex:0 1 240px">Sort by<select id="psort"><option value="">Order added</option><option value="date">Visit date</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="roach">Fewest roach records</option></select></label><button id="planmap">Show on map</button></div>
  <div id="planlist"></div></section>
  <section id="share" hidden></section>
- <section id="other" hidden></section>
  <div id="one">
  <div id="top"></div>
  <div id="addrbox"><label class="f">Address<input id="addr" autocomplete="off" placeholder="Start typing, e.g. 123 East 10 Street, Manhattan"></label><div id="sugg"></div></div>
@@ -177,6 +182,7 @@ if(S.v!==2){ // earlier versions had one tab per apartment and at most one share
   custom:S.custom.filter(c=>c.id!=='_name').flatMap(c=>[{id:c.id,t:c.t,k:c.k||'',p:''},...(P&&c.s?[{id:c.id,t:c.t,k:c.k||'',p:P.id}]:[])])};
  if(S.apts.length)S.view='saved'}
 S.projects??=[];S.proj??='';S.view??='';
+if(!S.view&&!S.apts.some(a=>a.id===S.draft&&!a.done&&!a.plan&&used(a)))S.view='home';
 S.apts=S.apts.filter(a=>used(a)||a.x||a.id===S.draft);
 for(const a of S.apts)for(const k of['url','plan','geo'])if(a.x&&k in a.x){a[k]=String(a.x[k]);delete a.x[k]} // received before this version knew these fields
 const state={};
@@ -192,7 +198,7 @@ const type=id=>TYPES[id]||{num:'#',yn:YN}[S.custom.find(c=>c.id===id)?.k];
 const digits=(v,dec)=>{v=String(v).replace(/[^\d.]/g,'');const i=v.indexOf('.');return i<0?v:dec?v.slice(0,i+1)+v.slice(i+1).replace(/\./g,''):v.slice(0,i)};
 const num=(v,t)=>v===''||isNaN(v)?String(v):t==='$'?'$'+Number(v).toLocaleString('en-US'):t==='%'?v+'%':String(v);
 const answer=(a,id)=>{const v=a.q[id]||{};return[v.a?num(v.a,type(id)):'',(v.d||'').trim()].filter(Boolean).join(' - ')};
-const proj=id=>S.projects.find(p=>p.id===id),pname=id=>proj(id)?.name||'Individual';
+const proj=id=>S.projects.find(p=>p.id===id),pname=id=>proj(id)?.name||'Individual listings';
 const draft=()=>S.apts.find(a=>a.id===S.draft&&!a.done&&!a.plan);
 const cur=()=>{let a=S.view==='apt'&&S.apts.find(a=>a.id===S.open);if(a)return a;a=draft();if(!a){a=blank();S.apts.push(a);S.draft=a.id}if(!used(a))a.p=S.proj;return a};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}queue()}
@@ -205,10 +211,10 @@ function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementC
 function go(view,more={}){Object.assign(S,more,{view});save();render();scrollTo(0,0)}
 function tabs(){
  const b=(t,on,f,k='aria-current')=>{const e=el('button',{textContent:t,onclick:f});e.setAttribute(k,on);return e};
- const pick=id=>()=>go(['saved','plan','project'].includes(S.view)&&(id||S.view!=='project')?S.view:'',{proj:id});
- $('projs').replaceChildren(b('Individual',S.view!=='new'&&!S.proj,pick(''),'aria-pressed'),...S.projects.map(p=>b(p.name,S.view!=='new'&&S.proj===p.id,pick(p.id),'aria-pressed')),b('+ New project',S.view==='new',()=>go('new'),'aria-pressed'));
+ $('ctx').textContent=S.proj?`Project: ${pname(S.proj)}`:'Individual listings';
+ const d=draft(),busy=S.view&&d&&used(d);$('going').hidden=!busy;if(busy)$('going').replaceChildren(el('span',{},el('b',{textContent:'Visit in progress: '}),`${title(d)} (${pname(d.p)})`),el('button',{className:'main',textContent:'Continue visit',onclick(){go('',{proj:d.p})}}));
  const n=S.apts.filter(a=>a.p===S.proj&&used(a)&&!isPlan(a)&&a.id!==draft()?.id).length,m=plans().length,open=S.view==='apt'&&cur();
- $('tabs').replaceChildren(b('Current visit',!S.view,()=>go('')),b('To visit'+(m?` (${m})`:''),S.view==='plan'||!!open&&isPlan(open),()=>go('plan')),b('Saved'+(n?` (${n})`:''),S.view==='saved'||!!open&&!isPlan(open),()=>go('saved')),...(S.proj?[b('Invite',S.view==='project',()=>go('project'))]:[]));
+ $('tabs').replaceChildren(b('Projects',S.view==='home'||S.view==='new',()=>go('home')),b('To visit'+(m?` (${m})`:''),S.view==='plan'||!!open&&isPlan(open),()=>go('plan')),b('Saved'+(n?` (${n})`:''),S.view==='saved'||!!open&&!isPlan(open),()=>go('saved')),...(S.proj?[b('Invite',S.view==='project',()=>go('project'))]:[]));
 }
 function count(){const ids=groups().flatMap(g=>g[1].map(q=>q[0])),n=ids.filter(i=>cur().q[i]?.c).length;$('count').textContent=`${n} of ${ids.length} checked`;$('bar').max=ids.length;$('bar').value=n}
 function list(){
@@ -299,24 +305,28 @@ function roach(){
  $('roach').replaceChildren(...out);
 }
 function render(){
- joining&&(S.view='join');if(S.view==='join'&&!joining||S.view==='project'&&!proj(S.proj)||S.view==='apt'&&!S.apts.some(a=>a.id===S.open))S.view='';
- const a=cur(),v=S.view,away=!v&&a.p!==S.proj;seq++;$('sugg').replaceChildren();
+ joining&&(S.view='join');if(S.view==='join'&&!joining||S.view==='project'&&!proj(S.proj)||S.view==='apt'&&!S.apts.some(a=>a.id===S.open))S.view='home';
+ const a=cur(),v=S.view;if(!v)S.proj=a.p;seq++;$('sugg').replaceChildren();
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
- $('cmp').hidden=v!=='saved';$('plan').hidden=v!=='plan';$('qs').hidden=isPlan(a);openLink(a);$('other').hidden=!away;$('one').hidden=away||!(v===''||v==='apt');$('share').hidden=!['project','new','join'].includes(v);
- document.querySelector('main').classList.toggle('wide',v==='saved');$('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Start visit':'Finish visit';$('del').textContent=isPlan(a)?'Remove from To visit':a.done?'Delete this apartment':'Discard this visit';
- tabs();if(v==='saved')compare();else if(v==='plan')planList();else if(away)elsewhere(a);else if(!$('share').hidden)shareView();else{roach();list();count();topbar()}}
+ $('cmp').hidden=v!=='saved';$('plan').hidden=v!=='plan';$('qs').hidden=isPlan(a);openLink(a);$('home').hidden=v!=='home';$('one').hidden=!(v===''||v==='apt');$('share').hidden=!['project','new','join'].includes(v);
+ document.querySelector('main').classList.toggle('wide',v==='saved');$('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('del').textContent=isPlan(a)?'Remove from To visit':a.done?'Delete this apartment':'Discard this visit';
+ tabs();if(v==='saved')compare();else if(v==='plan')planList();else if(v==='home')home();else if(!$('share').hidden)shareView();else{roach();list();count();topbar()}}
 function reopen(a){const d=draft();if(!a.done&&!a.plan&&(!d||d===a||!used(d)))go('',{draft:a.id,proj:a.p});else go('apt',{open:a.id,proj:a.p})}
-function elsewhere(a){
- const b=(t,f,m)=>el('button',{textContent:t,onclick:f,className:m?'main':''});
- $('other').replaceChildren(el('h2',{textContent:'You have a visit in progress'}),el('p',{textContent:`${title(a)} is still open in ${pname(a.p)}. You can work on one visit at a time.`}),
-  el('p',{className:'row'},b('Go to that visit',()=>go('',{proj:a.p}),true),b(`Finish it and start one in ${pname(S.proj)}`,()=>{a.done='1';go('',{draft:''})}),b(`Move it to ${pname(S.proj)}`,()=>{move(a,S.proj);go('')})))}
+const status1=a=>isPlan(a)?'To visit':a.done?'Visited':'Visit in progress';
+function home(){
+ const row=(tag,cls,name,facts,open,btn)=>el('div',{className:'place'},el('div',{},el('span',{className:'tag '+cls,textContent:tag}),el('h3',{},el('button',{textContent:name,onclick:open})),el('p',{className:'soft',textContent:facts})),btn);
+ const P=S.projects.map(p=>{const A=S.apts.filter(a=>a.p===p.id&&used(a)),n=A.filter(isPlan).length,m=A.length-n;
+  return row('Project','pr',p.name,`${n} to visit, ${m} saved. ${p.code?'Shared by private link.':'Only on this device.'}`,()=>go('plan',{proj:p.id}))});
+ const I=S.apts.filter(a=>!a.p&&used(a)).map(a=>row('Individual listing','',title(a),[status1(a),a.rent?num(a.rent,'$')+' per month':''].filter(Boolean).join(', '),()=>reopen(a),isPlan(a)?el('button',{textContent:'Begin visit',onclick(){start(a)}}):null));
+ $('homelist').replaceChildren(...(P.length||I.length?[...P,...I]:[el('p',{textContent:'Nothing here yet. Start with a project or an individual listing.'})]))}
+$('newproj').onclick=()=>go('new');$('newind').onclick=()=>{go('plan',{proj:''});$('newplan').focus()};
+$('fresh').onclick=()=>{const d=draft();if(d&&used(d)){go('',{proj:d.p});toast('Finish this visit first, then start the next one');return}go('');$('addr').focus()};
 function topbar(){ // which project this apartment is in, and visits other people have open
  const a=cur(),P=proj(a.p),k=[];
- if(S.view==='apt')k.push(el('button',{textContent:isPlan(a)?'Back to To visit':'Back to saved',onclick(){go(isPlan(a)?'plan':'saved')}}),el('h2',{textContent:title(a)}));
- if(S.projects.length){const s=el('select',{onchange(){const to=s.value;if(used(a)){const was=P?.code;move(a,to);go(S.view,{proj:to});toast(`Moved to ${pname(to)}`+(was?'. It\'s no longer in the shared project.':''))}else go('',{proj:to})}},...[{id:'',name:'Individual'},...S.projects].map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;k.push(el('label',{className:'f'},'Saving to',s))}
+ if(!S.view)k.push(el('h2',{textContent:used(a)?`Visiting ${title(a)}`:'New visit',style:'margin-top:0'}));
+ if(S.view==='apt')k.push(el('p',{className:'row'},el('button',{textContent:isPlan(a)?'Back to To visit':'Back to saved',onclick(){go(isPlan(a)?'plan':'saved')}}),isPlan(a)?el('button',{className:'main',textContent:'Begin visit',onclick(){start(a)}}):null),el('h2',{textContent:title(a)}));
+ if(S.projects.length){const s=el('select',{onchange(){const to=s.value;if(used(a)){const was=P?.code;move(a,to);go(S.view,{proj:to});toast(`Moved to ${pname(to)}`+(was?'. It\'s no longer in the shared project.':''))}else go('',{proj:to})}},...[{id:'',name:'Individual listing'},...S.projects].map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;k.push(el('label',{className:'f'},'Saving to',s))}
  k.push(el('p',{className:'soft',textContent:P?.code?`Syncs automatically with everyone in ${P.name}.`:P?`Only on this device until you invite someone to ${P.name}.`:'Only on this device.'}));
- if(!S.view&&!used(a))for(const o of S.apts.filter(o=>o.p===S.proj&&!o.done&&!o.plan&&o!==a&&used(o)))k.push(el('p',{className:'row'},el('span',{textContent:`In progress in this project: ${title(o)}`}),el('button',{textContent:'Open it',onclick(){reopen(o)}})));
- if(!S.view&&!used(a)){const L=plans();for(const o of L.slice(0,4))k.push(el('p',{className:'row',style:'align-items:center'},el('span',{textContent:`To visit: ${title(o)}`+(o.date?`, ${day(o.date)}`:''),style:'flex:1'}),el('button',{textContent:'Start visit',onclick(){start(o)}})));if(L.length>4)k.push(el('button',{textContent:`See all ${L.length}`,onclick(){go('plan')}}))}
  $('top').replaceChildren(...k)}
 function repoint(a){const o=a.id;a.id=uid();if(S.draft===o)S.draft=a.id;if(S.open===o)S.open=a.id;delete state[o]}
 function copyQs(from,to){for(const c of S.custom.filter(c=>c.p===from))if(!S.custom.some(x=>x.p===to&&x.id===c.id))S.custom.push({...c,p:to})}
@@ -346,10 +356,11 @@ function start(a){
  go('',{draft:a.id,proj:a.p});toast('Visit started',()=>{a.plan='1';a.date=was;go('plan',{draft:''})})}
 function planList(){
  const L=sorted(plans(),S.psort);$('psort').value=S.psort||'';$('plantools').hidden=!L.length;
- $('planlist').replaceChildren(...(L.length?L.map(a=>{const u=listing(a.url),facts=[a.rent?num(a.rent,'$')+' per month':'',a.date?'Visit '+day(a.date):''].filter(Boolean).join(', ');
-  return el('div',{className:'place'},el('h3',{},el('button',{textContent:title(a),onclick(){reopen(a)}})),facts?el('p',{textContent:facts}):null,el('p',{className:a.res&&(a.res.n||a.res.v)?'bad':'soft',textContent:roachText(a)}),
-   a.notes?el('p',{className:'soft',textContent:a.notes.slice(0,160)}):null,el('p',{className:'row'},el('button',{textContent:'Start visit',onclick(){start(a)}}),u?linkTo(u):null))})
-  :[el('p',{textContent:'Paste a listing link or type an address to add a place. When you get there, tap Start visit and the form opens with these details filled in.',style:'margin-top:16px'})]))}
+ const others=S.apts.filter(o=>o.p===S.proj&&!o.done&&!o.plan&&o.id!==S.draft&&used(o)).map(o=>el('div',{className:'place'},el('div',{},el('h3',{textContent:title(o)}),el('p',{className:'soft',textContent:'Someone has started this visit'})),el('button',{textContent:'Open it',onclick(){reopen(o)}})));
+ $('planlist').replaceChildren(...others,...(L.length?L.map(a=>{const u=listing(a.url),facts=[a.rent?num(a.rent,'$')+' per month':'',a.date?'Visit '+day(a.date):''].filter(Boolean).join(', ');
+  return el('div',{className:'place'},el('div',{},el('h3',{},el('button',{textContent:title(a),onclick(){reopen(a)}})),facts?el('p',{textContent:facts}):null,el('p',{className:a.res&&(a.res.n||a.res.v)?'bad':'soft',textContent:roachText(a)}),
+   a.notes?el('p',{className:'soft',textContent:a.notes.slice(0,160)}):null,u?linkTo(u):null),el('button',{className:'main',textContent:'Begin visit',onclick(){start(a)}}))})
+  :[el('p',{textContent:'Paste a listing link or type an address to add a place. When you get there, tap Begin visit and the form opens with these details filled in.',style:'margin-top:16px'})]))}
 $('addplan').onsubmit=e=>{e.preventDefault();const t=$('newplan').value.trim();if(!t){toast('Paste a link or type an address');return}
  const url=listing(t),dup=url&&S.apts.find(a=>a.p===S.proj&&listing(a.url)===url);$('newplan').value='';
  if(dup){reopen(dup);toast('You already have this one');return}
@@ -382,7 +393,7 @@ async function drawMap(){
    const f=l[0],icon=el('span',{className:l.every(isPlan)?'plan':'',textContent:(f.rent?num(f.rent,'$'):f.b.name)+(l.length>1?` +${l.length-1}`:'')});
    const box=el('div',{},...l.map(a=>{const u=listing(a.url);return el('div',{style:'margin-bottom:10px'},el('b',{textContent:title(a)}),el('p',{textContent:a.addr}),
     el('p',{textContent:[a.rent?num(a.rent,'$')+' per month':'No rent entered',a.rating?`rated ${a.rating} of 5`:''].filter(Boolean).join(', ')}),el('p',{textContent:roachText(a)}),
-    el('button',{textContent:'Open',onclick(){reopen(a)}}),isPlan(a)?el('button',{textContent:'Start visit',onclick(){start(a)}}):null,u?linkTo(u):null)}));
+    el('button',{textContent:'Open',onclick(){reopen(a)}}),isPlan(a)?el('button',{textContent:'Begin visit',onclick(){start(a)}}):null,u?linkTo(u):null)}));
    L.marker(g,{icon:L.divIcon({className:'pin',html:icon,iconSize:null}),title:l.map(title).join(', '),riseOnHover:true}).bindPopup(box,{maxWidth:270,maxHeight:280,offset:[0,-22]}).addTo(pins)}}
  if(key!==mapKey){mapKey=key;const G=Object.values(at).map(x=>x.g);if(G.length)map.fitBounds(G,{padding:[60,60],maxZoom:15,animate:false});else map.setView([40.73,-73.96],11)}
  const need=all.filter(a=>!spot(a)),find=need.filter(a=>a.b&&!lost.has(a.id));if(find.length)locate(find);
@@ -423,7 +434,7 @@ $('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(!used(a)
  a.done='1';go('saved',{draft:S.draft===a.id?'':S.draft});toast('Visit saved',()=>{a.done='';reopen(a)})};
 $('del').onclick=()=>{const a=cur();if(!used(a)){toast('There\'s nothing to discard');return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a),wasDraft=S.draft===a.id;S.apts.splice(i,1);if(code)P.gone.push(a.id);
- go(isPlan(a)?'plan':S.view==='apt'?'saved':'',{draft:wasDraft?'':S.draft});
+ go(isPlan(a)||!S.view?'plan':'saved',{draft:wasDraft?'':S.draft});
  toast(code?'Deleted for everyone in this project':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p='';if(wasDraft&&draft()&&used(draft()))a.done='1';S.apts.splice(i,0,a);reopen(a)})};
 $('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(listing(a.url))L.push(listing(a.url));if(a.rent)L.push('Rent: '+num(a.rent,'$'));if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
  L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
@@ -503,7 +514,7 @@ function connectAll(){for(const id in conns)if(proj(id)?.code!==conns[id].code)d
 function detach(P){drop(P.id);P.code='';P.base={};P.gone=[];for(const a of S.apts)if(a.p===P.id)repoint(a);save()} // new ids keep the private copy separate if you rejoin
 function status(){const t=$('sync'),P=proj(S.proj),c=conns[S.proj];if(t&&P?.code)t.textContent=!c?.live?'Offline. Your changes are saved here and will sync when you reconnect.':c.trouble?'Some changes aren\'t syncing yet. The app will keep trying.':Object.keys(pending(P)).length?'Syncing…':'Connected. Everything is up to date.'}
 function refresh(){ // show someone else's edits without disturbing the field being typed in
- const a=cur();if(S.view&&S.view!=='apt'||a.p!==S.proj){tabs();if(S.view==='saved')compare();else if(S.view==='plan')planList();else if(!S.view)elsewhere(a);else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
+ const a=cur();if(S.view&&S.view!=='apt'||a.p!==S.proj){tabs();if(S.view==='saved')compare();else if(S.view==='plan')planList();else if(S.view==='home')home();else if(!S.view)render();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
  const on=document.activeElement;for(const k in FIELDS)if($(k)!==on&&$(k).value!==(a[k]||''))$(k).value=a[k]||'';
  if($('qs').hidden!==isPlan(a)||$('finish').hidden!==!!a.done){render();return}openLink(a);tabs();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
  if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
@@ -524,13 +535,13 @@ async function offer(code){
  catch{render();toast('Couldn\'t open the shared link. Check your connection and try again.')}}
 function join(){
  const{code,t,name}=joining,P={id:uid(),name,code,base:{},gone:[]};joining=null;S.projects.push(P);S.view='saved';S.proj=P.id;merge(P,leaves(t));
- connect(P.id);go(S.apts.some(a=>a.p===P.id&&used(a))?'saved':'');toast(`You joined ${P.name}`)}
+ connect(P.id);go(plans().length||!S.apts.some(a=>a.p===P.id&&used(a))?'plan':'saved');toast(`You joined ${P.name}`)}
 function shareView(){
  const b=$('share'),btn=(t,f,m)=>el('button',{textContent:t,onclick:f,className:m?'main':''}),T=(t,c='')=>el('p',{textContent:t,className:c}),H=t=>el('h3',{textContent:t});
  const twice=(t,t2,f)=>{let sure=false;return btn(t,e=>{if(!sure){sure=true;e.target.textContent=t2;return}f(e)})};
  if(joining){b.replaceChildren(el('h2',{textContent:`Join ${joining.name}?`}),joining.names.length?el('ul',{},...joining.names.map(n=>el('li',{textContent:n}))):T('No apartments in it yet.'),
   T('Everyone in this project can see and change every apartment in it. Your other apartments stay separate.'),
-  el('p',{className:'row'},btn('Join',join,true),btn('Not now',()=>{joining=null;go('')})));return}
+  el('p',{className:'row'},btn('Join',join,true),btn('Not now',()=>{joining=null;go('home')})));return}
  if(S.view==='new'){
   const A=S.apts.filter(a=>!a.p&&used(a)),boxes=A.map(()=>el('input',{type:'checkbox'})),name=el('input',{id:'pname',maxLength:60,autocomplete:'off',placeholder:'e.g. Hunting with Alex'}),inp=el('input',{autocomplete:'off',placeholder:'Paste the link here'});
   b.replaceChildren(el('h2',{textContent:'New project'}),T('Every apartment you visit in a project is saved there. Invite someone, and it all syncs with them automatically.'),
@@ -546,13 +557,13 @@ function shareView(){
    :[T('Only on this device for now. Invite someone and every apartment in this project, now and later, will sync with them.'),
     el('p',{},btn('Create invite link',e=>{e.target.disabled=true;e.target.textContent='Creating…';invite(P)},true)),T('Anyone with the link can see and edit everything in the project, including rent and notes.','soft')]),
   H('Project name'),name,
-  ...(loose.length?[H('Individual apartments'),...loose.map(a=>el('p',{className:'pickapt'},el('span',{textContent:title(a),style:'flex:1'}),btn('Move here',()=>{move(a,P.id);save();render()})))]:[]),
+  ...(loose.length?[H('Individual listings'),...loose.map(a=>el('p',{className:'pickapt'},el('span',{textContent:title(a),style:'flex:1'}),btn('Move here',()=>{move(a,P.id);save();render()})))]:[]),
   H(P.code?'Finished sharing?':'Finished with this project?'),
   ...(P.code?[T('Stopping deletes the online copy. Everyone keeps their own copy, but it no longer syncs.','soft'),el('p',{className:'row'},
     twice('Stop sharing for everyone','Tap again to stop for everyone',async e=>{e.target.disabled=true;
      try{const x=await fetch(DB+P.code+'.json',{method:'PUT',body:JSON.stringify({ended:Date.now()})});if(!x.ok)throw 0;const Q=proj(P.id);if(Q?.code){detach(Q);render();toast('Sharing stopped and the online copy deleted')}}catch{render();toast('Couldn\'t stop sharing. Check your connection and try again.')}}),
     twice('Leave on this device only','Tap again to leave',()=>{detach(P);render();toast('You left. You still have your own copy.')}))]
-   :[T('Removing the project moves its apartments to Individual. Nothing is deleted.','soft'),el('p',{},twice('Remove project','Tap again to remove',()=>{copyQs(P.id,'');for(const a of S.apts.filter(a=>a.p===P.id))move(a,'');S.custom=S.custom.filter(c=>c.p!==P.id);S.projects=S.projects.filter(p=>p!==P);go('saved',{proj:''});toast('Project removed. Its apartments are under Individual.')}))]));
+   :[T('Removing the project turns its apartments into individual listings. Nothing is deleted.','soft'),el('p',{},twice('Remove project','Tap again to remove',()=>{copyQs(P.id,'');for(const a of S.apts.filter(a=>a.p===P.id))move(a,'');S.custom=S.custom.filter(c=>c.p!==P.id);S.projects=S.projects.filter(p=>p!==P);go('home',{proj:''});toast('Project removed. Its apartments are now individual listings.')}))]));
  if(P.code)b.children[1].id='sync';status()}
 function readHash(){const m=location.hash.match(/^#share=([A-Za-z0-9]{24})$/);if(m){history.replaceState(null,'',location.pathname+location.search);offer(m[1])}}
 addEventListener('hashchange',readHash);
