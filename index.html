@@ -5,22 +5,21 @@
 <style>
 /* --brick is the theme's accent and --on the text on it */
 :root{color-scheme:light;--bg:#fff;--field:#fff;--bad:#b3180f}
-:root{--head:#fbe3ea;--deep:#f5cfda;--brick:#f3b6c6;--on:#4d1f2f;--link:#9c3a5a;--saved:#d9d3f2;--onsaved:#3a2f66;--panel:#fdf4f6;--line:#f1dbe2;--ink:#3a2a30;--soft:#755e66}
+:root{--head:#d9f0f2;--deep:#bfe2e6;--brick:#9ad2d8;--on:#0f3d42;--link:#1d6870;--saved:#f9d3df;--onsaved:#5a2438;--panel:#f1fafb;--line:#cfe5e8;--ink:#1f3235;--soft:#52686b}
 [data-theme=green]{--head:#dff3e8;--deep:#c8e7d6;--brick:#a9dcc0;--on:#17402b;--link:#2a6e4b;--saved:#fbdcc4;--onsaved:#5c3415;--panel:#f3faf6;--line:#d5e8dd;--ink:#25332c;--soft:#586c61}
-[data-theme=butter]{--head:#fdf3cf;--deep:#f8e7ab;--brick:#f5dc86;--on:#4a3a0c;--link:#7a5c0a;--saved:#f9d3df;--onsaved:#5a2438;--panel:#fefaea;--line:#f0e5c3;--ink:#35301f;--soft:#6b6345}
-[data-theme=mono]{--head:#f1f1f1;--deep:#dedede;--brick:#2b2b2b;--on:#fff;--headink:#1c1c1c;--link:#1c1c1c;--saved:#e2e2e2;--onsaved:#2b2b2b;--panel:#f7f7f7;--line:#dcdcdc;--ink:#1c1c1c;--soft:#616161}
+[data-theme=burgundy]{--head:#561c1d;--deep:#3d1213;--brick:#561c1d;--on:#fff;--hbtn:#ffffff24;--link:#6f2526;--saved:#ecd9c6;--onsaved:#4a2c14;--panel:#f9f3f0;--line:#e4d5cf;--ink:#2b1918;--soft:#6e5955}
 #themes{position:absolute;right:0;top:52px;z-index:15;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0005;padding:6px;width:170px}
-header .bar #themes button{display:flex;gap:10px;align-items:center;width:100%;border:0;color:var(--ink);text-align:left}header .bar #themes button[aria-pressed=true]{background:var(--panel);font-weight:600}
+header .bar #themes button{background:none;display:flex;gap:10px;align-items:center;width:100%;border:0;color:var(--ink);text-align:left}header .bar #themes button[aria-pressed=true]{background:var(--panel);font-weight:600}
 #themes i{width:20px;height:20px;border-radius:10px;flex:none}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
-header{background:var(--head);color:var(--headink,var(--on));padding:20px 16px 0}
+header{background:var(--head);color:var(--on);padding:20px 16px 0}
 header>div,main{max-width:860px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
 header .bar{position:relative;display:flex;gap:12px;align-items:center;margin-bottom:14px}header h1{flex:1;margin:0;font-size:26px;overflow-wrap:anywhere}
-header .bar button{flex:none;background:#fff9;border:1px solid transparent;color:var(--headink,var(--on))}
+header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;background:var(--hbtn,#fff9);border:1px solid transparent;color:var(--on)}
 #side{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:86vw;z-index:20;background:var(--bg);border-right:1px solid var(--line);padding:18px 14px;overflow-y:auto}
 #side h2{margin:0;flex:1}#side .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}#side .foot{display:grid;gap:8px;margin-top:16px}
 #side .p{display:block;width:100%;text-align:left;border-color:transparent;background:none;margin:2px 0;overflow-wrap:anywhere}#side .p small{display:block;color:var(--soft)}
@@ -34,7 +33,7 @@ header .bar button{flex:none;background:#fff9;border:1px solid transparent;color
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
 #tabs{display:flex;gap:6px;overflow-x:auto}
 #tabs>*{flex:none}.vt{display:flex;background:var(--deep);border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
-#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:var(--headink,var(--on));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:var(--on);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
 #tabs{scrollbar-width:none}
 @media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
@@ -237,7 +236,7 @@ function closeTab(a){
  if(S.view==='apt'&&S.open===a.id)go('list');else{save();tabs()}
  if(used(a)&&inProg(a))toast('Tab closed. This visit is still in Listings.')}
 // ---- Color theme, kept on this device only
-const THEMES=[['green','Mint','#a9dcc0'],['butter','Butter yellow','#f5dc86'],['','Baby pink','#f3b6c6'],['mono','Monochrome','#2b2b2b']];
+const THEMES=[['','Teal','#9ad2d8'],['burgundy','Burgundy','#561c1d'],['green','Mint','#a9dcc0']];
 function theme(){const t=THEMES.some(x=>x[0]===S.theme)?S.theme:'';S.theme=t;document.documentElement.dataset.theme=t;
  $('themes').replaceChildren(...THEMES.map(([id,n,c])=>{const i=el('i');i.style.background=c;const b=el('button',{onclick(){S.theme=id;save();theme();themeMenu(false)}},i,n);b.setAttribute('aria-pressed',id===t);return b}))}
 function themeMenu(on){const was=!$('themes').hidden;$('themes').hidden=!on;$('themebtn').setAttribute('aria-expanded',on);if(on)$('themes').querySelector('[aria-pressed=true]').focus();else if(was)$('themebtn').focus()}
