@@ -122,57 +122,31 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 <script>
 {
 const GROUPS=[
-['Pests',[
- ['roach','When was the last roach, mouse or bed bug problem, and in which unit?','Ask how often an exterminator comes.'],
- ['bedbug','Can I see the bed bug history form?','NYC landlords must give new tenants the past year\'s bed bug history.'],
- ['look','Look under sinks, behind the stove and fridge, and inside cabinets','Droppings, egg cases, traps, poison or gaps around pipes are warning signs.'],
- ['trash','Where does trash go, and does that area look clean?']]],
-['Money and lease',[
+['Ask',[
  ['total','What is the full monthly cost, including every fee?'],
  ['net','Is the advertised rent net effective or the actual monthly rent?','If there\'s a free month, ask what you\'d pay each month and at renewal.'],
- ['upfront','How much is due up front in total?','Security deposits are capped at one month\'s rent and application fees at $20 in most cases.'],
- ['broker','Who hired the broker, and is there a broker fee?','Since June 2025, a broker hired by the landlord generally can\'t charge you their fee.'],
- ['stab','Is the unit rent stabilized?','You can ask the state for the unit\'s rent history once you live there.'],
+ ['upfront','How much is due up front, including any broker fee?','Security deposits are capped at one month\'s rent. A broker hired by the landlord generally can\'t charge you their fee.'],
+ ['term','What are the lease length and move-in date?'],
+ ['stab','Is the unit rent stabilized?'],
  ['increase','By what percent did rent go up at the last renewal?'],
- ['term','What are the lease length, move-in date and rules for leaving early or subletting?'],
- ['income','What income, credit or guarantor do you require?']]],
-['Utilities',[
- ['heat','Are heat and hot water included, and who controls the heat?','Landlords must provide heat from October 1 to May 31.'],
- ['bills','What do the utilities I pay usually cost per month?','List which ones in the details.'],
- ['ac','Is there air conditioning, or can I install a window unit?'],
- ['net2','Which internet providers serve the building?']]],
-['Test inside the apartment',[
+ ['heat','Are heat and hot water included?'],
+ ['laundry','Is there laundry in the unit or building?'],
+ ['super','Does the super live here, and how fast are repairs made?'],
+ ['roach','When was the last roach, mouse or bed bug problem?','NYC landlords must give new tenants the past year\'s bed bug history.']]],
+['Test these things',[
+ ['look','Look for pests under sinks, behind the stove and inside cabinets'],
  ['water','Run the shower and sinks: pressure, hot water, drainage'],
  ['mold','Check ceilings, bathroom and window frames for leaks or mold'],
- ['windows','Open and lock every window'],
- ['appl','Try the stove, fridge, lights and outlets'],
- ['cell','Check your phone signal in each room'],
- ['noise','Stand quietly and listen: street, neighbors, bars, pipes'],
- ['light','Which way do the windows face, and how much daylight is there?'],
- ['measure','Measure for your bed and sofa, plus doors, stairs and elevator'],
- ['closet','Is there enough closet and kitchen storage?']]],
-['Building and safety',[
- ['laundry','Is there laundry in the unit or building?'],
- ['pkg','How are packages handled?'],
- ['super','Does the super live here, and how fast are repairs made?'],
- ['locks','Do the front door, intercom and apartment locks work? Will locks be changed?'],
- ['fire','Are there smoke and carbon monoxide detectors and a second way out?'],
- ['work','Is any construction planned in or next to the building?'],
- ['pets','What are the rules on pets, guests and roommates?']]],
+ ['noise','Listen for noise and check your phone signal']]],
 ['Before you decide',[
- ['why','Why is the last tenant leaving?'],
- ['neighbor','Ask a neighbor about pests, heat, noise and management'],
- ['commute','Try the commute and walk the block after dark'],
- ['photos','Take photos or video of the unit and any damage'],
- ['written','Get any promised repairs in writing before signing']]]];
+ ['written','Take photos, and get any promised repairs in writing']]]];
+const TICK=new Set(['look','water','mold','noise','written']); // a checkbox only, with no answer
 // Answer types: a list is a dropdown, '$' and '%' and '#' use the number pad, anything missing is free text.
-const YN=['Yes','No','Not sure'],GOP=['Good','Okay','Poor'],WORKS=['All work',"Some don't work",'Not checked'];
-const TYPES={roach:['Never','Over a year ago','Within the past year','Current problem',"Wouldn't say"],bedbug:['Yes, no history','Yes, shows past bed bugs','Not provided'],look:['No signs','A few signs','Clear signs of pests'],trash:['Clean','Okay','Dirty'],
- total:'$',net:['Actual monthly rent','Net effective'],upfront:'$',broker:['No broker fee','I would pay a fee','Landlord pays the fee','Not sure'],stab:YN,increase:'%',
- heat:['Heat and hot water included','Only hot water included','Only heat included','Neither included'],bills:'$',ac:['Central or built in','Window unit allowed','Not allowed','Not sure'],
- water:GOP,mold:['None','Minor','Serious'],windows:WORKS,appl:WORKS,cell:GOP,noise:['Quiet','Some noise','Loud'],light:['Bright','Average','Dark'],measure:['Everything fits','Tight','Too small'],closet:['Plenty','Enough','Not enough'],
- laundry:['In the unit','In the building','Nearby','None'],pkg:['Doorman','Package room or lockers','Left in the lobby','Other'],super:['Lives in the building','Lives nearby','No super','Not sure'],locks:WORKS,fire:['Yes','Some missing','No'],work:YN,pets:['Pets allowed','Some pets allowed','No pets','Not sure'],
- neighbor:['No concerns','Some concerns','Serious concerns',"Couldn't ask"],commute:GOP,photos:['Yes','No'],written:['Yes','No','Nothing to fix']};
+const YN=['Yes','No','Not sure'];
+const TYPES={total:'$',net:['Actual monthly rent','Net effective'],upfront:'$',stab:YN,increase:'%',
+ heat:['Heat and hot water included','Only hot water included','Only heat included','Neither included'],
+ laundry:['In the unit','In the building','Nearby','None'],super:['Lives in the building','Lives nearby','No super','Not sure'],
+ roach:['Never','Over a year ago','Within the past year','Current problem',"Wouldn't say"]};
 const $=i=>document.getElementById(i),KEY='apartment-visits-v1',API='https://data.cityofnewyork.us/resource/',SINCE='2020-01-01';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -224,7 +198,7 @@ let joining=null,only=false,seq=0,timer,toastT;
 const type=id=>TYPES[id]||{num:'#',yn:YN}[S.custom.find(c=>c.id===id)?.k];
 const digits=(v,dec)=>{v=String(v).replace(/[^\d.]/g,'');const i=v.indexOf('.');return i<0?v:dec?v.slice(0,i+1)+v.slice(i+1).replace(/\./g,''):v.slice(0,i)};
 const num=(v,t)=>v===''||isNaN(v)?String(v):t==='$'?'$'+Number(v).toLocaleString('en-US'):t==='%'?v+'%':String(v);
-const answer=(a,id)=>{const v=a.q[id]||{};return[v.a?num(v.a,type(id)):'',(v.d||'').trim()].filter(Boolean).join(' - ')};
+const answer=(a,id)=>{const v=TICK.has(id)?{}:a.q[id]||{};return[v.a?num(v.a,type(id)):'',(v.d||'').trim()].filter(Boolean).join(' - ')};
 const proj=id=>S.projects.find(p=>p.id===id),pname=id=>proj(id)?.name||'';
 const NONE=blank(),cur=()=>S.view==='apt'&&S.apts.find(a=>a.id===S.open)||NONE;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{$('warn').hidden=false}queue()}
@@ -286,6 +260,8 @@ function list(){
    const v=a.q[id]||{},box=el('input',{type:'checkbox',id:'c-'+id,checked:!!v.c});
    const row=el('div',{className:'q'+(v.c?' done':'')});row.dataset.id=id;
    box.onchange=()=>{(a.q[id]??={}).c=box.checked;row.classList.toggle('done',box.checked);save();count();if(only)list()};
+   const lab=el('label',{htmlFor:'c-'+id},el('b',{textContent:text}),why?el('span',{className:'soft why',textContent:why}):null);
+   if(TICK.has(id)){row.append(box,lab);return row}
    const t=type(id),pick=Array.isArray(t),put=(k,x)=>{(a.q[id]??={})[k]=x;save()};let ans,more=null;
    if(pick)ans=el('select',{className:'ans',onchange(){put('a',ans.value);show2()}},el('option',{value:'',textContent:'Choose an answer'}),...t.map(o=>el('option',{value:o,textContent:o})));
    else if(t){ans=el('input',{className:'ans',type:'text',inputMode:t==='$'?'numeric':'decimal',autocomplete:'off',placeholder:{$:'Amount in dollars','%':'Percent','#':'Number'}[t],oninput(){const x=digits(ans.value,t!=='$');if(x!==ans.value)ans.value=x;put('a',x);show2()}})}
@@ -293,7 +269,6 @@ function list(){
    ans.value=v.a||'';ans.setAttribute('aria-label','Answer: '+text);
    if(t){more=el('input',{className:'ans',placeholder:'Details (optional)',autocomplete:'off',value:v.d||'',oninput(){put('d',more.value)}});more.setAttribute('aria-label','Details: '+text)}
    const show2=()=>{if(more)more.hidden=!ans.value&&!more.value};show2();
-   const lab=el('label',{htmlFor:'c-'+id},el('b',{textContent:text}),why?el('span',{className:'soft why',textContent:why}):null);
    const c=mine().find(c=>c.id===id);
    const x=c?el('button',{className:'x',textContent:'Remove',onclick(){const i=S.custom.indexOf(c);S.custom.splice(i,1);save();list();count();toast('Question removed',()=>{S.custom.splice(i,0,c);save();list();count()})}}):el('span');
    row.append(box,lab,x,ans);if(more)row.append(more);return row}))}));
@@ -467,7 +442,7 @@ function table(){
  const rows=[...(A.some(a=>!a.done)?[['Status',a=>a.done?'Finished':'In progress']]:[]),['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
   ['Checklist done',a=>`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
- for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
+ for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()||TICK.has(q[0])&&a.q[q[0]]?.c));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
  return{A,rows};
 }
 function compare(){
@@ -579,7 +554,7 @@ function refresh(){ // show someone else's edits without disturbing the field be
  if($('qs').hidden!==isPlan(a)||$('finish').hidden!==!!a.done){render();return}openLink(a);tabs();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
  if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
  for(const row of $('list').querySelectorAll('.q')){const v=a.q[row.dataset.id]||{},[x,more]=row.querySelectorAll('.ans'),box=row.querySelector('[type=checkbox]');
-  box.checked=!!v.c;row.classList.toggle('done',!!v.c);if(x!==on)x.value=v.a||'';if(more){if(more!==on)more.value=v.d||'';more.hidden=!x.value&&!more.value&&more!==on}}
+  box.checked=!!v.c;row.classList.toggle('done',!!v.c);if(x&&x!==on)x.value=v.a||'';if(more){if(more!==on)more.value=v.d||'';more.hidden=!x.value&&!more.value&&more!==on}}
  count()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!$('one').hidden&&proj(S.proj)?.code){if(listDirty&&!$('list').contains(document.activeElement))list();refresh()}}));
 const link=P=>(location.protocol==='file:'?HOME:location.origin+location.pathname)+'#share='+P.code;
