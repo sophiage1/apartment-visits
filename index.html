@@ -14,7 +14,7 @@ header .bar #themes button{background:none;display:flex;gap:10px;align-items:cen
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
 header{background:var(--head);color:var(--on);padding:20px 16px 0}
-html{scrollbar-gutter:stable}header>div,main{max-width:960px;margin:auto}
+html{scrollbar-gutter:stable}header>div,main{max-width:1240px;margin:auto}#one,#share,#report{max-width:860px}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
@@ -27,7 +27,11 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #side .ed{border-bottom:1px solid var(--line);padding:10px 0}#side .ed .row{margin-top:8px;gap:6px}
 .head{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:14px}.head h2{margin:0}
 #planlist table{width:100%;font-size:16px}#planlist th,#planlist td{min-width:0;max-width:none;vertical-align:middle;white-space:normal;padding:12px 10px}#planlist thead th{position:static;background:none;font-size:14px;color:var(--soft)}
-#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist tr:not(.manual) td:nth-child(2),#planlist tr:not(.manual) td:nth-child(3){white-space:nowrap;overflow-wrap:normal}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft);margin-bottom:8px}#sortrow select{width:auto;color:var(--ink)}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
+#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}#planlist .x{font-size:14px;padding-left:7px;padding-right:7px;overflow-wrap:normal}#planlist td.x:not(.nw){overflow-wrap:break-word}#planlist .nw span{display:inline}#planlist .x span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#planlist .acts{display:flex;gap:6px;justify-content:flex-end}#planlist{container-type:inline-size}#planlist .small{display:none}
+@container(min-width:1080px){#planlist button{white-space:nowrap}#planlist .big{padding:8px 11px}#planlist td:first-child{min-width:130px}#planlist td:first-child button{white-space:normal}}
+@container(max-width:1079px){#planlist .x,#planlist .big{display:none}#planlist .small{display:inline-block}}
+#tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}#tools .seg{margin:0}#csv{margin-left:auto}@media(max-width:620px){#sortrow{order:3;width:100%}#tools{gap:10px 8px}#tools button{padding:8px 10px;font-size:15px}}
+#back{margin:0 0 14px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
@@ -35,7 +39,7 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #tabs>*{flex:none}.vt{display:flex;background:var(--deep);border-radius:8px 8px 0 0}#tabs .vt .x{padding:10px 12px 10px 2px}.vt.on{background:var(--bg)}#tabs .vt.on button{background:none;color:var(--ink)}
 #tabs button{max-width:210px;border:0;border-radius:8px 8px 0 0;padding:10px 14px;background:var(--deep);color:var(--on);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tabs button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:600}
-#tabs{scrollbar-width:none}
+#tabs{scrollbar-width:none}header:has(#tabs[hidden]){padding-bottom:6px}
 @media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}#tabs{gap:4px}#tabs button{padding:10px 9px;font-size:15px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -61,16 +65,9 @@ details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:600}
 input[hidden]{display:none}.q.done label b{color:var(--soft)}.q b{font-weight:600}
 .q .x{min-height:32px;padding:2px 10px}
 progress{width:100%;height:10px;accent-color:var(--brick)}
-#cmpbox{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px;margin:14px 0}
-#cmpbox:empty{display:none}
 table{border-collapse:separate;border-spacing:0;font-size:15px}
 th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);min-width:150px;max-width:260px;overflow-wrap:anywhere;white-space:pre-line}
 thead th{position:sticky;top:0;background:var(--panel);z-index:2}
-tbody th{position:sticky;left:0;background:var(--bg);min-width:120px;max-width:170px;font-size:14px;z-index:1}
-thead th:first-child{left:0;z-index:3;min-width:120px}
-tr.sec th{background:var(--panel);font-size:14px}
-thead .edit{display:block;margin-top:6px;font-weight:400}
-thead button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
 select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);width:100%}
 #top{margin-bottom:14px}#top h2{margin:10px 0}
 .pickapt{display:flex;gap:10px;align-items:center;padding:8px 0}.pickapt input{width:24px;height:24px;margin:0;accent-color:var(--brick)}
@@ -93,13 +90,13 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
  <section id="plan" hidden><div class="head"><h2>Listings</h2><button id="addlisting" class="main">Add listing</button></div>
- <label id="sortrow">Sort by <select id="psort"><option value="new">Newest added</option><option value="old">Oldest added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option></select></label>
- <div id="planlist"></div></section>
- <section id="cmp" hidden><div class="head"><h2>Summary</h2></div>
- <div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div><p id="cmpmsg" class="soft"></p>
- <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div>
- <div class="row" id="cmptools"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
- <div id="cmpbox" tabindex="0" role="region" aria-label="Comparison table"></div></section>
+ <div id="tools"><div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div>
+ <label id="sortrow">Sort by <select id="psort"><option value="new">Newest added</option><option value="old">Oldest added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label>
+ <button id="csv">Download spreadsheet</button></div>
+ <div id="planlist"></div>
+ <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div></section>
+ <button id="back" hidden>&#8592; All listings</button>
+ <section id="report" hidden></section>
  <section id="share" hidden></section>
  <div id="one">
  <div id="top"></div>
@@ -224,12 +221,13 @@ function tabs(){
  const n=$('tabs'),at=n.scrollLeft,b=(t,on,f)=>{const e=el('button',{textContent:t,onclick:f});e.setAttribute('aria-current',!!on);return e};
  
  $('pn').textContent=pname(S.proj);document.title=pname(S.proj)+' - Apartment visits';$('sharebtn').textContent=proj(S.proj)?.code?'Shared':'Share';
- n.replaceChildren(b('Listings',S.view==='list',()=>go('list')),b('Summary',S.view==='sum',()=>go('sum')),
+ n.replaceChildren(b('Listings',S.view==='list'||S.view==='report',()=>go('list')),
   ...S.tabs.map(id=>S.apts.find(a=>a.id===id)).filter(a=>a&&a.p===S.proj).map(a=>{const on=S.view==='apt'&&S.open===a.id,x=el('button',{className:'x',textContent:'×',onclick(){closeTab(a)}});x.setAttribute('aria-label','Close '+short(a));return el('span',{className:'vt'+(on?' on':'')},b(short(a),on,()=>openApt(a)),x)}));
+ n.hidden=!n.querySelector('.vt'); // the row only appears while a visit is open
  n.scrollLeft=at;const o=n.querySelector('[aria-current=true]');if(o){const p=o.closest('.vt')||o,l=p.offsetLeft-n.offsetLeft;if(l<n.scrollLeft)n.scrollLeft=l;else if(l+p.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=l+p.offsetWidth-n.clientWidth}
 }
 function openApt(a){go('apt',{open:a.id,proj:a.p,tabs:S.tabs.includes(a.id)?S.tabs:[...S.tabs,a.id]})}
-const reopen=openApt;
+const openReport=a=>go('report',{open:a.id,proj:a.p}),reopen=a=>a.done?openReport(a):openApt(a);
 function closeTab(a){
  S.tabs=S.tabs.filter(x=>x!==a.id);if(!used(a))S.apts=S.apts.filter(x=>x!==a);
  if(S.view==='apt'&&S.open===a.id)go('list');else{save();tabs()}
@@ -335,7 +333,7 @@ async function check(a){
   delete state[a.id];save();
  }catch{if(state[a.id]!==run)return;state[a.id]={err:true}}
  if(cur()===a)roach();
- if(S.view==='sum')compare();if(S.view==='list')listings();
+ if(S.view==='report')report();if(S.view==='list')listings();
 }
 function roach(){
  const a=cur(),st=state[a.id],r=a.res,out=[];
@@ -364,15 +362,15 @@ function roach(){
 }
 function render(){
  ensure();if((document.documentElement.dataset.theme??null)!==(S.theme||''))theme();if(joining)S.view='join';
- if(!['list','sum','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||S.view==='apt'&&!S.apts.some(a=>a.id===S.open))S.view='list';
- const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;seq++;$('sugg').replaceChildren();
+ if(!['list','report','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||['apt','report'].includes(S.view)&&!S.apts.some(a=>a.id===S.open))S.view='list';
+ const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;if(v==='report')S.proj=S.apts.find(a=>a.id===S.open).p;seq++;$('sugg').replaceChildren();
  S.tabs=S.tabs.filter(id=>{const t=S.apts.find(x=>x.id===id);return t&&(inProg(t)||v==='apt'&&id===S.open)}); // saved and finished entries only keep a tab while on screen
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
- $('plan').hidden=v!=='list';$('cmp').hidden=v!=='sum';$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
+ $('plan').hidden=v!=='list';$('report').hidden=v!=='report';$('back').hidden=!['report','project','new'].includes(v);$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
  $('qs').hidden=isPlan(a);openLink(a);
  $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!!a.done;$('later').textContent=isPlan(a)?'Save listing':'Save for later';$('later').className=isPlan(a)?'main':'';$('finish').className=isPlan(a)?'':'main';$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
  tabs();if(!$('side').contains(document.activeElement))side();
- if(v==='sum')compare();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
+ if(v==='report')report();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
 const TAG=a=>a.done?['pr','Visited']:['plan','Saved']; // an unfinished visit still counts as saved
 const tagOf=a=>{const[c,t]=TAG(a);return[el('span',{className:'tag '+c,textContent:t})]};
 function topbar(){
@@ -404,20 +402,38 @@ const roachText=a=>!a.b?'Choose the full address to check for roaches':state[a.i
 function start(a){
  const was=a.date,n=new Date();a.plan='';if(!a.date)a.date=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  openApt(a);toast('Visit started',()=>{a.plan='1';a.date=was;go('list')})}
-const addedDay=a=>{const t=addedAt(a);if(!t)return'–';const d=new Date(t);return d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric',year:'2-digit'})};
+const brief=d=>d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric',year:'2-digit'});
+const addedDay=a=>{const t=addedAt(a);return t?brief(new Date(t)):'–'};
+// Extra columns, shown when the page is wide enough. Narrow screens use the visit details page instead.
+const COLS=[['Roaches',a=>a.res?String(a.res.n+a.res.v||'None'):''],['Visited',a=>{const[y,m,d]=(isPlan(a)?'':a.date).split('-');return y?brief(new Date(y,m-1,d)):''}],['Rating',a=>a.rating?a.rating+' of 5':''],
+ ...[['Full cost','total'],['Up front','upfront'],['Stabilized','stab'],['Laundry','laundry']].map(([n,id])=>[n,a=>answer(a,id)]),['Notes',a=>a.notes]];
+const SORTS=['new','old','rent','high','rating','roach'],order=()=>SORTS.includes(S.psort)?S.psort:'new';
 function listings(){
- const A=S.apts.filter(a=>a.p===S.proj&&used(a)),next=A.find(a=>a.b&&!a.res&&!state[a.id]),k=['new','old','rent','high'].includes(S.psort)?S.psort:'new';
+ const A=S.apts.filter(a=>a.p===S.proj&&used(a)),next=A.find(a=>a.b&&!a.res&&!state[a.id]),m=S.show==='map';
  if(next&&!A.some(a=>state[a.id]?.busy))check(next); // fill in roach results one building at a time
- $('psort').value=k;
- $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},el('th',{scope:'col',textContent:'Listing'}),...['Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),el('th',{scope:'col',ariaLabel:'Action'}))),
-  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:4,textContent:'Don\'t see your listing here?'}),el('td',{},el('button',{textContent:'Add manually',onclick(){add(false)}}))),...sorted(A,k).map(a=>el('tr',{},el('td',{},el('button',{textContent:short(a),onclick(){openApt(a)}})),el('td',{textContent:addedDay(a)}),el('td',{textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
-   el('td',{},isPlan(a)?el('button',{className:'main',textContent:'Begin visit',onclick(){start(a)}}):el('button',{textContent:a.done?'Edit saved visit':'Resume visit',onclick(){openApt(a)}})))))))}
+ $('psort').value=order();$('csv').disabled=!A.length;$('mapbox').hidden=!m;$('planlist').hidden=$('sortrow').hidden=m;$('aslist').setAttribute('aria-pressed',!m);$('asmap').setAttribute('aria-pressed',m);
+ if(m){drawMap();return}
+ const btn=(t,c,f,label)=>{const b=el('button',{textContent:t,className:c,onclick:f});if(label)b.setAttribute('aria-label',label);return b};
+ $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Listing','Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),...COLS.map(c=>el('th',{scope:'col',className:'x nw',textContent:c[0]})),el('th',{scope:'col',ariaLabel:'Action'}))),
+  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:4,textContent:'Don\'t see your listing here?'}),el('td',{className:'x',colSpan:COLS.length}),el('td',{},btn('Add manually','',()=>add(false)))),
+   ...sorted(A,order()).map(a=>el('tr',{},el('td',{},btn(short(a),'',()=>reopen(a))),el('td',{className:'nw',textContent:addedDay(a)}),el('td',{className:'nw',textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
+    ...COLS.map(c=>{const t=c[1](a);return el('td',{className:'x'+(t.length<9?' nw':'')},el('span',{textContent:t,title:t}))}),
+    el('td',{},el('div',{className:'acts'},...(isPlan(a)?[btn('Begin visit','main',()=>start(a))]:a.done?[btn('Details','big',()=>openReport(a),'Visit details for '+short(a)),btn('Edit','big',()=>openApt(a),'Edit visit to '+short(a)),btn('Visit details','small',()=>openReport(a))]:[btn('Resume visit','',()=>openApt(a))]))))))))}
+function report(){ // everything recorded on a visit, to read rather than edit
+ const a=S.apts.find(a=>a.id===S.open),u=listing(a.url),r=a.res,ids=groups().flatMap(g=>g[1].map(q=>q[0]));
+ const facts=L=>el('dl',{},...L.map(([n,v,no])=>el('div',{},el('dt',{textContent:n}),el('dd',{className:v?'':'no',textContent:v||no||'–'}))));
+ $('report').replaceChildren(el('div',{className:'head'},el('h2',{textContent:title(a)}),el('button',{className:'main',textContent:'Edit visit',style:'flex:none',onclick(){openApt(a)}})),...tagOf(a),el('p',{className:'soft',textContent:a.addr}),...(u?[linkTo(u)]:[]),
+  facts([['Rent per month',num(a.rent||'','$')],['Your rating',a.rating?a.rating+' of 5':'','Not rated'],['Visit date',a.date?day(a.date):''],['Checklist',`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length} checked`]]),
+  el('h3',{textContent:'Notes'}),el('p',{className:a.notes?'':'soft',style:'white-space:pre-line;overflow-wrap:anywhere',textContent:a.notes||'No notes'}),
+  el('h3',{textContent:'Pest records'}),...(r?[facts([['Roach complaints to 311 since 2020',String(r.n)],['Roach complaints, 12 months before check',String(r.year)],['Roach violations',r.v?`${r.v} (${r.open} open)`:'0'],['Mice complaints',String(r.mice)],['Bed bug complaints',String(r.bed)]])]:[el('p',{className:'soft',textContent:roachText(a)})]),
+  ...groups().flatMap(([g,qs])=>[el('h3',{textContent:g}),facts(qs.map(([id,t])=>[t,answer(a,id).trim()||(a.q[id]?.c?'Checked':''),TICK.has(id)?'Not checked':'Not answered']))]))}
+$('back').onclick=()=>go('list');
 function add(saved){ // a listing to visit later, or a manual entry with the whole checklist
  let a=S.apts.find(a=>a.p===S.proj&&!a.done&&!!a.plan===saved&&!used(a));if(!a){a={...blank(),p:S.proj,plan:saved?'1':''};S.apts.push(a)}openApt(a);$('url').focus()}
 $('addlisting').onclick=()=>add(true);
 
 $('psort').onchange=()=>{S.psort=$('psort').value;save();listings()};
-$('aslist').onclick=()=>{S.show='';save();compare()};$('asmap').onclick=()=>{S.show='map';save();compare()};
+$('aslist').onclick=()=>{S.show='';save();listings()};$('asmap').onclick=()=>{S.show='map';save();listings()};
 
 let urlT;
 async function useLink(){const a=cur(),u=listing(a.url);if(!u||a===NONE)return;const f=fill(a);if($('unit')!==document.activeElement)$('unit').value=a.unit;if(f){$('addr').value=a.addr;save();if(await place(a)){if(cur()===a)$('addr').value=a.addr}else if(cur()===a)suggest()}save();tabs();if(cur()===a){openLink(a);topbar()}}
@@ -433,10 +449,10 @@ async function locate(L){ // places added before the map existed have no coordin
  if(locating)return;locating=true;let hit=false;
  for(const a of L){try{const j=await get('https://geosearch.planninglabs.nyc/v2/autocomplete?'+new URLSearchParams({text:`${a.b.name}, ${a.b.boro}`,size:10})),f=j.features.find(f=>f.properties.addendum?.pad?.bbl===a.b?.bbl);
    if(f&&a.b){a.geo=`${a.b.bbl}:${f.geometry.coordinates[1]},${f.geometry.coordinates[0]}`;hit=true}else lost.add(a.id)}catch{lost.add(a.id)}}
- locating=false;if(hit)save();if(S.view==='sum'&&S.show==='map')drawMap()}
+ locating=false;if(hit)save();if(S.view==='list'&&S.show==='map')drawMap()}
 async function drawMap(){
  const msg=(...k)=>$('mapmsg').replaceChildren(...k);
- if(!window.L){msg(el('p',{textContent:'Loading map…'}));try{await loadLeaflet()}catch{msg(el('p',{className:'bad',textContent:'Couldn\'t load the map. Check your connection and try again.'}),el('button',{textContent:'Try again',onclick:drawMap}));return}if(S.view!=='sum'||S.show!=='map')return}
+ if(!window.L){msg(el('p',{textContent:'Loading map…'}));try{await loadLeaflet()}catch{msg(el('p',{className:'bad',textContent:'Couldn\'t load the map. Check your connection and try again.'}),el('button',{textContent:'Try again',onclick:drawMap}));return}if(S.view!=='list'||S.show!=='map')return}
  if(!map){map=L.map('map').setView([40.73,-73.96],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);pins=L.layerGroup().addTo(map)}
  map.invalidateSize();const all=S.apts.filter(a=>a.p===S.proj&&used(a)),at={};
  for(const a of all){const g=spot(a);if(g)(at[g]??={g,l:[]}).l.push(a)}
@@ -455,27 +471,19 @@ async function drawMap(){
 const answered=(a,id)=>{const v=a.q[id];return!!v&&!!(v.c||v.a||v.d)};
 const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k)?/i);return m?m[1]*(m[2]?1000:1):Infinity};
 function table(){
- const A=sorted(S.apts.filter(a=>a.p===S.proj&&used(a)&&!isPlan(a)),S.sort);
+ const A=sorted(S.apts.filter(a=>a.p===S.proj&&used(a)),order());
  const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
- const rows=[...(A.some(a=>!a.done)?[['Status',a=>TAG(a)[1]]]:[]),['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
+ const rows=[['Status',a=>TAG(a)[1]],['Added',a=>{const t=addedAt(a);return t?new Date(t).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):''}],['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
-  ['Checklist done',a=>`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
+  ['Checklist done',a=>isPlan(a)?'':`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
  for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()||TICK.has(q[0])&&a.q[q[0]]?.c));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
  return{A,rows};
-}
-function compare(){
- const m=S.show==='map';$('mapbox').hidden=!m;$('cmpbox').hidden=$('cmptools').hidden=$('cmpmsg').hidden=m;$('aslist').setAttribute('aria-pressed',!m);$('asmap').setAttribute('aria-pressed',m);if(m){drawMap();return}
- const{A,rows}=table();$('sort').value=S.sort||'';$('csv').disabled=$('tsv').disabled=!A.length;
- $('cmpmsg').textContent=A.length?'Tap Edit to change an entry. Questions appear once you\'ve answered them for at least one apartment.':'Nothing here yet. Apartments appear once you start a visit.';
- $('cmpbox').replaceChildren(...(A.length?[el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Apartment'}),...A.map(a=>el('th',{scope:'col'},el('button',{textContent:title(a),onclick(){openApt(a)}}),el('button',{className:'edit',textContent:'Edit',ariaLabel:'Edit '+title(a),onclick(){openApt(a)}}))))),
-  el('tbody',{},...rows.map(([n,v])=>v?el('tr',{},el('th',{scope:'row',textContent:n}),...v.map(x=>n==='Listing'&&x?el('td',{},linkTo(x)):el('td',{textContent:x||'–'}))):el('tr',{className:'sec'},el('th',{textContent:n}),el('th',{colSpan:A.length})))))]:[]));
 }
 const grid=()=>{const{A,rows}=table();return[['Apartment',...A.map(title)],['Address',...A.map(a=>a.addr)],...rows.map(([n,v])=>[n,...(v||A.map(()=>''))])]};
 const safe=x=>/^[=+\-@\t]/.test(x)?"'"+x:x;
 async function clip(text,msg){let ok=true;try{await navigator.clipboard.writeText(text)}catch{const t=el('textarea',{value:text});document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}toast(ok?msg:'Couldn\'t copy')}
-$('sort').onchange=()=>{S.sort=$('sort').value;save();compare()};
 $('csv').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+grid().map(r=>r.map(x=>'"'+safe(String(x)).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})),l=el('a',{href:u,download:'apartment-comparison.csv'});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
-$('tsv').onclick=()=>clip(grid().map(r=>r.map(x=>safe(String(x).replace(/\s+/g,' '))).join('\t')).join('\n'),'Table copied. Paste it into a spreadsheet.');
+
 
 $('addr').oninput=()=>{const a=cur();a.addr=$('addr').value;a.b=null;a.res=null;delete state[a.id];save();tabs();roach();if(!$('sugg').querySelector('button'))$('sugg').replaceChildren();clearTimeout(timer);seq++;timer=setTimeout(suggest,300)};
 $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='Enter'||e.key==='ArrowDown')&&f){e.preventDefault();f.focus()}};
@@ -483,13 +491,13 @@ $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextE
 for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{if(k==='rent'){const x=digits($(k).value);if(x!==$(k).value)$(k).value=x}cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
 $('finish').onclick=()=>{const a=cur();if(isPlan(a)){start(a);return}if(!used(a)){toast('Add an address or an answer first');return}
- a.done='1';go('sum');toast('Visit saved',()=>{a.done='';openApt(a)})};
+ a.done='1';go('list');toast('Visit saved',()=>{a.done='';openApt(a)})};
 $('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
  if(isPlan(a)){go('list');toast('Listing saved');return}
  const was=a.date,n=new Date();if(was===new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10))a.date='';a.plan='1';go('list');toast('Saved to Listings',()=>{a.plan='';a.date=was;openApt(a)})};
 $('del').onclick=()=>{const a=cur();if(!used(a)){closeTab(a);return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
- go(a.done?'sum':'list');
+ go('list');
  toast(code?'Deleted for everyone in this project':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p=S.proj;S.apts.splice(i,0,a);openApt(a)})};
 $('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(listing(a.url))L.push(listing(a.url));if(a.rent)L.push('Rent: '+num(a.rent,'$'));if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
  L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
@@ -542,7 +550,7 @@ function merge(P,server){
  P.base=server;
  if(!Object.keys(diff(m,now)).length){save();status();return}
  const id=cur().id;apply(P,m);
- if(S.view==='apt'&&!S.apts.some(a=>a.id===S.open)){S.view='list';toast('Someone deleted this listing')}
+ if(['apt','report'].includes(S.view)&&!S.apts.some(a=>a.id===S.open)){S.view='list';toast('Someone deleted this listing')}
  save();if(cur().id===id)refresh();else render();status()}
 const pending=P=>diff(flat(P),P.base);
 function queue(){clearTimeout(pushT);pushT=setTimeout(()=>S.projects.forEach(p=>push(p.id)),700);status()}
@@ -567,7 +575,7 @@ function connectAll(){for(const id in conns)if(proj(id)?.code!==conns[id].code)d
 function detach(P){drop(P.id);P.code='';P.base={};P.gone=[];for(const a of S.apts)if(a.p===P.id)repoint(a);save()} // new ids keep the private copy separate if you rejoin
 function status(){const t=$('sync'),P=proj(S.proj),c=conns[S.proj];if(t&&P?.code)t.textContent=!c?.live?'Offline. Your changes are saved here and will sync when you reconnect.':c.trouble?'Some changes aren\'t syncing yet. The app will keep trying.':Object.keys(pending(P)).length?'Syncing…':'Connected. Everything is up to date.'}
 function refresh(){ // show someone else's edits without disturbing the field being typed in
- const a=cur();if(S.view!=='apt'){tabs();if(!$('side').contains(document.activeElement))side();if(S.view==='sum')compare();else if(S.view==='list')listings();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
+ const a=cur();if(S.view!=='apt'){tabs();if(!$('side').contains(document.activeElement))side();if(S.view==='report')report();else if(S.view==='list')listings();else if(S.view==='project'&&!$('share').contains(document.activeElement))shareView();return}
  const on=document.activeElement;for(const k in FIELDS)if($(k)!==on&&$(k).value!==(a[k]||''))$(k).value=a[k]||'';
  if($('qs').hidden!==isPlan(a)||$('finish').hidden!==!!a.done){render();return}openLink(a);tabs();if(!$('top').contains(on))topbar();const rs=JSON.stringify([a.id,a.unit,a.b,a.res]);if(rs!==roachSig){roachSig=rs;roach()}
  if(sig()!==listSig){if($('list').contains(on))listDirty=true;else list()}
