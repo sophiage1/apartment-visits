@@ -90,7 +90,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <div id="planlist"></div></section>
  <section id="cmp" hidden><h2 style="margin-top:0">Summary</h2>
  <div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div><p id="cmpmsg" class="soft"></p>
- <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited or visiting</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div>
+ <div id="mapbox" hidden><p class="soft"><i class="key plan" style="margin-left:0"></i>Saved<i class="key" style="margin-left:16px"></i>Visited</p><div id="map" role="region" aria-label="Map of listings"></div><div id="mapmsg"></div></div>
  <div class="row" id="cmptools"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
  <div id="cmpbox" tabindex="0" role="region" aria-label="Comparison table"></div></section>
  <section id="share" hidden></section>
@@ -358,7 +358,7 @@ function render(){
  $('finish').hidden=!!a.done;$('finish').textContent=isPlan(a)?'Begin visit':'Finish visit';$('later').hidden=!inProg(a);$('del').textContent=isPlan(a)?'Delete this listing':a.done?'Delete this apartment':'Discard this visit';
  tabs();if(!$('side').contains(document.activeElement))side();
  if(v==='sum')compare();else if(v==='list')listings();else if(v==='apt'){roach();list();count();topbar()}else shareView()}
-const TAG=a=>isPlan(a)?['plan','Saved']:a.done?['pr','Visited']:['','Visiting'];
+const TAG=a=>a.done?['pr','Visited']:['plan','Saved']; // an unfinished visit still counts as saved
 const tagOf=a=>{const[c,t]=TAG(a);return[el('span',{className:'tag '+c,textContent:t})]};
 function topbar(){
  const a=cur(),P=proj(a.p);
@@ -425,7 +425,7 @@ async function drawMap(){
  const key=S.proj+'|'+Object.keys(at).sort().join(' '),look=S.proj+JSON.stringify(all.map(a=>[a.id,a.geo,a.unit,a.rent,a.rating,a.res?.at,a.plan,a.done,a.url]));
  if(look!==pins.look){pins.look=look;pins.clearLayers();
   for(const{g,l}of Object.values(at)){
-   const f=l[0],icon=el('span',{className:l.every(isPlan)?'plan':'',textContent:(f.rent?num(f.rent,'$'):short(f))+(l.length>1?` +${l.length-1}`:'')});
+   const f=l[0],icon=el('span',{className:l.some(a=>a.done)?'':'plan',textContent:(f.rent?num(f.rent,'$'):short(f))+(l.length>1?` +${l.length-1}`:'')});
    const box=el('div',{},...l.map(a=>{const u=listing(a.url);return el('div',{style:'margin-bottom:10px'},el('b',{textContent:title(a)}),el('p',{textContent:TAG(a)[1]}),el('p',{textContent:a.addr}),
     el('p',{textContent:[a.rent?num(a.rent,'$')+' per month':'No rent entered',a.rating?`rated ${a.rating} of 5`:''].filter(Boolean).join(', ')}),el('p',{textContent:roachText(a)}),
     el('button',{textContent:'Open',onclick(){reopen(a)}}),isPlan(a)?el('button',{textContent:'Begin visit',onclick(){start(a)}}):null,u?linkTo(u):null)}));
@@ -439,7 +439,7 @@ const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*
 function table(){
  const A=sorted(S.apts.filter(a=>a.p===S.proj&&used(a)&&!isPlan(a)),S.sort);
  const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
- const rows=[...(A.some(a=>!a.done)?[['Status',a=>a.done?'Finished':'In progress']]:[]),['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
+ const rows=[...(A.some(a=>!a.done)?[['Status',a=>TAG(a)[1]]]:[]),['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
   ['Checklist done',a=>`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
  for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()||TICK.has(q[0])&&a.q[q[0]]?.c));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
