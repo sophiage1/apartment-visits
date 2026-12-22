@@ -30,7 +30,7 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}
 #addlisting{background:var(--link);border-color:var(--link);color:#fff;font-size:18px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 3px 10px #0003;margin-bottom:20px}#addlisting:hover{filter:brightness(1.12)}
 #tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}#tools .seg{margin:0}#csv{margin-left:auto}@media(max-width:620px){#sortrow{order:3;width:100%}#tools{gap:10px 8px}#tools button{padding:8px 10px;font-size:15px}}
-#nav{display:flex;justify-content:space-between;gap:12px}#back,#del{margin:0 0 14px}#del{background:none;border-color:transparent;color:var(--soft);font-size:14px;text-decoration:underline}#acts{display:flex;gap:10px;margin:20px 0}#acts button{flex:1;padding:10px 6px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
+#nav{display:flex;justify-content:space-between;gap:12px}#back,#del{margin:0 0 14px}#del{background:none;border-color:transparent;color:var(--soft);font-size:14px;text-decoration:underline}#acts{display:flex;gap:10px;margin:20px 0}#acts button{flex:1;padding:10px 6px}@media(max-width:480px){#acts{display:grid;grid-template-columns:1fr 1fr}}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
@@ -109,7 +109,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <p><button id="filter" aria-pressed="false">Show only unchecked</button></p>
  <div id="list"></div></div>
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
- <div id="acts"><button id="later">Save progress</button><button id="finish" class="main">Finish visit</button><button id="exit">Exit</button></div>
+ <div id="acts"><button id="later">Save progress</button><button id="finish" class="main">Finish visit</button><button id="exit">Exit</button><button id="clear">Clear visit</button></div>
  <div id="moveto"></div>
  <p class="soft">Your answers are saved only in this browser on this device, unless you share the project. Shared projects are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building. If you open the map, OpenStreetMap supplies the background and can see which area you're viewing, but not your answers.</p>
  </div>
@@ -150,7 +150,7 @@ const blank=()=>({id:uid(),addr:'',unit:'',rent:'',date:'',notes:'',rating:'',b:
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.apts)S={v:2,apts:[],custom:[]};
 const used=a=>!!(a.addr||a.unit||a.rent||a.date||a.rating||a.notes||a.url||Object.values(a.q).some(v=>v.c||v.a||v.d));
-// A place on the To visit list has plan='1' until its visit starts. geo is 'bbl:lat,lng', so it only counts for the building it was looked up for.
+// A listing has plan='1' until someone taps Save progress or Finish visit. geo is 'bbl:lat,lng', so it only counts for the building it was looked up for.
 // Entries made before the added date was stored: their id starts with the time they were created.
 const addedAt=a=>{const ok=t=>t>1.7e12&&t<4e12?t:0;return ok(Number(a.added))||ok(parseInt(String(a.id).slice(0,-4),36))};
 const isPlan=a=>!!a.plan&&!a.done,inProg=a=>!a.plan&&!a.done;
@@ -181,6 +181,7 @@ if(!S.seeded){ // starter listings, added once. Units, links and rents are from 
   ['23-15 44 ROAD','11101','4004360001','4619459','40.74876,-73.94398','41Q','5105','lumen-lic/41q'],
   ['28-30 JACKSON AVENUE','11101','4002640017','4596921','40.748483,-73.937925','39G','4056','28_30-jackson-avenue-long_island_city/39g']])
   S.apts.push({...blank(),p:P.id,plan:'1',addr:`${name}, Queens ${zip}`,unit,rent,url:'https://streeteasy.com/building/'+url,b:{name,boro:'Queens',zip,bbl,bin},geo:bbl+':'+geo,notes:'1 bed, 1 bath in Long Island City'})}
+if(!S.kept){S.kept=1;for(const a of S.apts)if(inProg(a)&&!S.projects.find(p=>p.id===a.p)?.code)a.plan='1'} // visits used to count as started without Save progress
 if(!S.shown){ // two starter listings filled in as example visits, added once and only if nobody has touched them. The answers are made up.
  S.shown=1;const n=new Date(),today=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10),x=(a,d='')=>({c:true,a,d}),ok={c:true};
  const SHOW={'42-10 27 STREET, Queens 11101':['5','Bright corner living room with great light. The kitchen has a dishwasher and plenty of storage. The bedroom fits a queen and a desk. Closets are on the small side. Top choice so far.',
@@ -354,7 +355,6 @@ function render(){
  if(!['list','report','apt','project','new','join'].includes(S.view)||S.view==='join'&&!joining||['apt','report'].includes(S.view)&&!S.apts.some(a=>a.id===S.open))S.view='list';
  const a=cur(),v=S.view;if(v==='apt')S.proj=a.p;if(v==='report')S.proj=S.apts.find(a=>a.id===S.open).p;seq++;$('sugg').replaceChildren();
  S.apts=S.apts.filter(a=>used(a)||editingNow(a)); // a form left blank is dropped
- for(const a of S.apts)if(a.plan&&Object.keys(a.q).some(id=>answered(a,id)))a.plan=''; // answering the checklist starts the visit
  for(const k of['addr','unit','rent','date','rating','notes','url'])$(k).value=a[k]||'';
  $('plan').hidden=v!=='list';$('report').hidden=v!=='report';$('back').hidden=!['apt','report','project','new'].includes(v);$('one').hidden=v!=='apt';$('share').hidden=!['project','new','join'].includes(v);
  openLink(a);
@@ -390,9 +390,6 @@ const score=(a,k)=>k==='new'?-addedAt(a):k==='old'?addedAt(a)||Infinity:k==='ren
 const sorted=(L,k)=>L.map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0],k),q=score(y[0],k);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
 const roachText=a=>!a.b?'Choose the full address to check for roaches':state[a.id]?.busy?'Checking for roaches…':!a.res?'Roaches not checked yet':a.res.n||a.res.v?`${plural(a.res.n,'roach complaint')}, ${plural(a.res.v,'roach violation')} since 2020`:'No roach records since 2020';
 const today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-function start(a){
- const was=a.date;a.plan='';a.date||=today();
- openApt(a);toast('Visit started',()=>{a.plan='1';a.date=was;go('list')})}
 const brief=d=>d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric',year:'2-digit'});
 const addedDay=a=>{const t=addedAt(a);return t?brief(new Date(t)):'–'};
 const SORTS=['new','old','rent','high','rating','roach'],order=()=>SORTS.includes(S.psort)?S.psort:'new';
@@ -406,7 +403,7 @@ function listings(){
  $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Listing','Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),el('th',{scope:'col',ariaLabel:'Action'}))),
   el('tbody',{},
    ...sorted(A,order()).map(a=>el('tr',{},el('td',{},btn(short(a),'',()=>reopen(a))),el('td',{className:'nw',textContent:addedDay(a)}),el('td',{className:'nw',textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
-    el('td',{},isPlan(a)?btn('Begin visit','main',()=>start(a)):a.done?btn('View summary','',()=>openReport(a)):btn('Resume visit','',()=>openApt(a))))))))}
+    el('td',{},isPlan(a)?btn('Begin visit','main',()=>openApt(a)):a.done?btn('View summary','',()=>openReport(a)):btn('Resume visit','',()=>openApt(a))))))))}
 function report(){ // everything recorded on a visit, to read rather than edit
  const a=S.apts.find(a=>a.id===S.open),u=listing(a.url),r=a.res,ids=groups().flatMap(g=>g[1].map(q=>q[0]));
  const facts=L=>el('dl',{},...L.map(([n,v,no])=>el('div',{},el('dt',{textContent:n}),el('dd',{className:v?'':'no',textContent:v||no||'–'}))));
@@ -448,7 +445,7 @@ async function drawMap(){
    const f=l[0],icon=el('span',{className:l.some(a=>a.done)?'':'plan',textContent:(f.rent?num(f.rent,'$'):short(f))+(l.length>1?` +${l.length-1}`:'')});
    const box=el('div',{},...l.map(a=>{const u=listing(a.url);return el('div',{style:'margin-bottom:10px'},el('b',{textContent:title(a)}),el('p',{textContent:TAG(a)[1]}),el('p',{textContent:a.addr}),
     el('p',{textContent:[a.rent?num(a.rent,'$')+' per month':'No rent entered',a.rating?`rated ${a.rating} of 5`:''].filter(Boolean).join(', ')}),el('p',{textContent:roachText(a)}),
-    el('button',{textContent:'Open',onclick(){reopen(a)}}),isPlan(a)?el('button',{textContent:'Begin visit',onclick(){start(a)}}):null,u?linkTo(u):null)}));
+    el('button',{textContent:'Open',onclick(){reopen(a)}}),isPlan(a)?el('button',{textContent:'Begin visit',onclick(){openApt(a)}}):null,u?linkTo(u):null)}));
    L.marker(g,{icon:L.divIcon({className:'pin',html:icon,iconSize:null}),title:l.map(title).join(', '),riseOnHover:true}).bindPopup(box,{maxWidth:270,maxHeight:280,offset:[0,-22]}).addTo(pins)}}
  if(key!==mapKey){mapKey=key;const G=Object.values(at).map(x=>x.g);if(G.length)map.fitBounds(G,{padding:[60,60],maxZoom:15,animate:false});else map.setView([40.73,-73.96],11)}
  const need=all.filter(a=>!spot(a)),find=need.filter(a=>a.b&&!lost.has(a.id));if(find.length)locate(find);
@@ -461,7 +458,7 @@ function table(){
  const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
  const rows=[['Status',a=>TAG(a)[1]],['Added',a=>{const t=addedAt(a);return t?new Date(t).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):''}],['Rent per month',a=>num(a.rent||'','$')],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
   ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
-  ['Checklist done',a=>isPlan(a)?'':`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
+  ['Checklist done',a=>isPlan(a)&&!ids.some(i=>a.q[i]?.c)?'':`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes],...(A.some(a=>listing(a.url))?[['Listing',a=>listing(a.url)]]:[])].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
  for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>answer(a,q[0]).trim()||TICK.has(q[0])&&a.q[q[0]]?.c));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>answer(a,q[0]).trim()||(a.q[q[0]]?.c?'Checked':''))]))}
  return{A,rows};
 }
@@ -479,7 +476,12 @@ $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only
 $('finish').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or an answer first');return}
  if(a.done){openReport(a);toast('Visit saved');return}
  const was=[a.plan,a.date];a.plan='';a.done='1';a.date||=today();go('list');toast('Visit saved',()=>{a.done='';[a.plan,a.date]=was;openApt(a)})};
-$('later').onclick=()=>{if(!used(cur())){toast('Add an address or a link first');return}save();toast('Progress saved')}; // it also saves on every change
+$('later').onclick=()=>{const a=cur();if(!used(a)){toast('Add an address or a link first');return}
+ a.plan='';if(!a.date)a.date=$('date').value=today();save();toast('Progress saved')}; // typing is saved too, but only this makes the listing say Resume visit
+$('clear').onclick=()=>{const a=cur(),was={q:a.q,date:a.date,rating:a.rating,notes:a.notes,plan:a.plan,done:a.done};
+ if(!a.done&&!a.date&&!a.rating&&!a.notes&&!Object.keys(a.q).some(id=>answered(a,id))){a.plan='1';save();toast('Nothing to clear yet');return}
+ Object.assign(a,{q:{},date:'',rating:'',notes:'',plan:'1',done:''});go('list');
+ toast('Visit cleared',()=>{const b=S.apts.find(x=>x.id===a.id)||a;Object.assign(b,was);if(b===a&&!S.apts.includes(a))S.apts.push(a);openApt(b)})};
 $('exit').onclick=()=>go('list');
 $('del').onclick=()=>{const a=cur();if(!used(a)){go('list');return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
