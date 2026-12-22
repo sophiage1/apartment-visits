@@ -38,17 +38,33 @@ details{margin-top:10px}summary{cursor:pointer;padding:8px 0;font-weight:600}
 .q.done label b{color:var(--soft)}.q b{font-weight:600}
 .q .x{min-height:32px;padding:2px 10px}
 progress{width:100%;height:10px;accent-color:var(--brick)}
+main.wide{max-width:1240px}
+#cmpbox{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px;margin:14px 0}
+#cmpbox:empty{display:none}
+table{border-collapse:separate;border-spacing:0;font-size:15px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);min-width:150px;max-width:260px;overflow-wrap:anywhere;white-space:pre-line}
+thead th{position:sticky;top:0;background:var(--panel);z-index:2}
+tbody th{position:sticky;left:0;background:var(--bg);min-width:120px;max-width:170px;font-size:14px;z-index:1}
+thead th:first-child{left:0;z-index:3;min-width:120px}
+tr.sec th{background:var(--panel);font-size:14px}
+thead button{border:0;background:none;padding:0;min-height:0;font-weight:700;color:var(--link);text-align:left;text-decoration:underline}
+select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--field);width:100%}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
 <header><div><h1>Apartment visits</h1><nav id="tabs" aria-label="Apartments"></nav></div></header>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
+ <section id="cmp" hidden><h2 style="margin-top:0">Compare apartments</h2><p id="cmpmsg" class="soft"></p>
+ <div class="row"><label class="f" style="flex:0 1 240px">Sort by<select id="sort"><option value="">Order added</option><option value="rent">Lowest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label><button id="csv">Download spreadsheet</button><button id="tsv">Copy table</button></div>
+ <div id="cmpbox" tabindex="0" role="region" aria-label="Comparison table"></div></section>
+ <div id="one">
  <div id="addrbox"><label class="f">Address<input id="addr" autocomplete="off" placeholder="Start typing, e.g. 123 East 10 Street, Manhattan"></label><div id="sugg"></div></div>
  <div class="row">
   <label class="f">Apartment number<input id="unit" autocomplete="off"></label>
   <label class="f">Rent per month<input id="rent" autocomplete="off" inputmode="decimal"></label>
   <label class="f">Visit date<input id="date" type="date"></label>
+  <label class="f">Your rating<select id="rating"><option value="">Not rated</option><option value="5">5 - Love it</option><option value="4">4 - Like it</option><option value="3">3 - Maybe</option><option value="2">2 - Unlikely</option><option value="1">1 - No</option></select></label>
  </div>
  <section id="roach" aria-live="polite"></section>
  <h2>Questions and checks</h2>
@@ -59,6 +75,7 @@ progress{width:100%;height:10px;accent-color:var(--brick)}
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
  <p class="row" style="margin-top:16px"><button id="copy">Copy summary</button><button id="del">Delete this apartment</button></p>
  <p class="soft">Your answers are saved only in this browser on this device. Addresses you type are sent to New York City's address and open data services to look up the building.</p>
+ </div>
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 <script>
@@ -110,7 +127,7 @@ const GROUPS=[
 const $=i=>document.getElementById(i),KEY='apartment-visits-v1',API='https://data.cityofnewyork.us/resource/',SINCE='2020-01-01';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const blank=()=>({id:uid(),addr:'',unit:'',rent:'',date:'',notes:'',b:null,res:null,q:{}});
+const blank=()=>({id:uid(),addr:'',unit:'',rent:'',date:'',notes:'',rating:'',b:null,res:null,q:{}});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.apts?.length){const a=blank();S={apts:[a],cur:a.id,custom:[]}}
 const state={};let only=false,seq=0,timer,toastT;
@@ -123,8 +140,9 @@ const plural=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 function toast(msg,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,8000)}
 
 function tabs(){
- $('tabs').replaceChildren(...S.apts.map(a=>{const b=el('button',{textContent:title(a),onclick(){S.cur=a.id;save();render()}});b.setAttribute('aria-current',a.id===cur().id);return b}),
- el('button',{textContent:'+ Add apartment',onclick(){const a=blank();S.apts.push(a);S.cur=a.id;save();render();$('addr').focus()}}));
+ const cb=el('button',{textContent:'Compare',onclick(){S.view='compare';save();render()}});cb.setAttribute('aria-current',S.view==='compare');
+ $('tabs').replaceChildren(cb,...S.apts.map(a=>{const b=el('button',{textContent:title(a),onclick(){S.cur=a.id;S.view='';save();render()}});b.setAttribute('aria-current',S.view!=='compare'&&a.id===cur().id);return b}),
+ el('button',{textContent:'+ Add apartment',onclick(){const a=blank();S.apts.push(a);S.cur=a.id;S.view='';save();render();$('addr').focus()}}));
 }
 function count(){const ids=groups().flatMap(g=>g[1].map(q=>q[0])),n=ids.filter(i=>cur().q[i]?.c).length;$('count').textContent=`${n} of ${ids.length} checked`;$('bar').max=ids.length;$('bar').value=n}
 function list(){
@@ -181,6 +199,7 @@ async function check(a){
   delete state[a.id];save();
  }catch{if(state[a.id]!==run)return;state[a.id]={err:true}}
  if(cur()===a)roach();
+ if(S.view==='compare')compare();
 }
 function roach(){
  const a=cur(),st=state[a.id],r=a.res,out=[];
@@ -207,20 +226,43 @@ function roach(){
  }
  $('roach').replaceChildren(...out);
 }
-function render(){const a=cur();seq++;$('sugg').replaceChildren();for(const k of['addr','unit','rent','date','notes'])$(k).value=a[k]||'';tabs();roach();list();count()}
+function render(){const a=cur();seq++;$('sugg').replaceChildren();for(const k of['addr','unit','rent','date','rating','notes'])$(k).value=a[k]||'';const c=S.view==='compare';$('cmp').hidden=!c;$('one').hidden=c;document.querySelector('main').classList.toggle('wide',c);tabs();roach();list();count();if(c)compare()}
+const money=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*(k)?/i);return m?m[1]*(m[2]?1000:1):Infinity};
+function table(){
+ const k=S.sort,score=a=>k==='rent'?money(a.rent):k==='rating'?-(a.rating||0):k==='roach'?(a.res?a.res.n+a.res.v:Infinity):0;
+ const A=S.apts.filter(a=>a.addr||a.unit||a.rent||a.date||a.rating||a.notes||Object.values(a.q).some(v=>v.c||v.a)).map((a,i)=>[a,i]).sort((x,y)=>{const p=score(x[0]),q=score(y[0]);return p===q?x[1]-y[1]:p<q?-1:1}).map(x=>x[0]);
+ const res=f=>a=>a.res?String(f(a.res)):'Not checked',ids=groups().flatMap(g=>g[1].map(q=>q[0]));
+ const rows=[['Rent per month',a=>a.rent],['Your rating',a=>a.rating?a.rating+' of 5':''],['Visit date',a=>a.date?day(a.date):''],
+  ['Roach complaints to 311 since 2020',res(r=>r.n)],['Roach complaints, 12 months before check',res(r=>r.year)],['Roach violations',res(r=>r.v?`${r.v} (${r.open} open)`:0)],['Mice complaints',res(r=>r.mice)],['Bed bug complaints',res(r=>r.bed)],
+  ['Checklist done',a=>`${ids.filter(i=>a.q[i]?.c).length} of ${ids.length}`],['Notes',a=>a.notes]].map(([n,f])=>[n,A.map(a=>f(a)||'')]);
+ for(const[g,qs]of groups()){const w=qs.filter(q=>A.some(a=>a.q[q[0]]?.a?.trim()));if(w.length)rows.push([g,null],...w.map(q=>[q[1],A.map(a=>a.q[q[0]]?.a?.trim()||(a.q[q[0]]?.c?'Checked':''))]))}
+ return{A,rows};
+}
+function compare(){
+ const{A,rows}=table();$('sort').value=S.sort||'';$('csv').disabled=$('tsv').disabled=!A.length;
+ $('cmpmsg').textContent=A.length?(A.length<2?'Add another apartment to compare them side by side. ':'')+'Tap an address to open it. Questions appear here once you\'ve typed an answer for at least one apartment.':'Nothing to compare yet. Add an apartment and it will appear here.';
+ $('cmpbox').replaceChildren(...(A.length?[el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Apartment'}),...A.map(a=>el('th',{scope:'col'},el('button',{textContent:title(a),onclick(){S.cur=a.id;S.view='';save();render();scrollTo(0,0)}}))))),
+  el('tbody',{},...rows.map(([n,v])=>v?el('tr',{},el('th',{scope:'row',textContent:n}),...v.map(x=>el('td',{textContent:x||'–'}))):el('tr',{className:'sec'},el('th',{textContent:n}),el('th',{colSpan:A.length})))))]:[]));
+}
+const grid=()=>{const{A,rows}=table();return[['Apartment',...A.map(title)],['Address',...A.map(a=>a.addr)],...rows.map(([n,v])=>[n,...(v||A.map(()=>''))])]};
+const safe=x=>/^[=+\-@\t]/.test(x)?"'"+x:x;
+async function clip(text,msg){let ok=true;try{await navigator.clipboard.writeText(text)}catch{const t=el('textarea',{value:text});document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}toast(ok?msg:'Couldn\'t copy')}
+$('sort').onchange=()=>{S.sort=$('sort').value;save();compare()};
+$('csv').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+grid().map(r=>r.map(x=>'"'+safe(String(x)).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})),l=el('a',{href:u,download:'apartment-comparison.csv'});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+$('tsv').onclick=()=>clip(grid().map(r=>r.map(x=>safe(String(x).replace(/\s+/g,' '))).join('\t')).join('\n'),'Table copied. Paste it into a spreadsheet.');
 
 $('addr').oninput=()=>{const a=cur();a.addr=$('addr').value;a.b=null;a.res=null;delete state[a.id];save();tabs();roach();if(!$('sugg').querySelector('button'))$('sugg').replaceChildren();clearTimeout(timer);seq++;timer=setTimeout(suggest,300)};
 $('addr').onkeydown=e=>{const f=$('sugg').querySelector('button');if((e.key==='Enter'||e.key==='ArrowDown')&&f){e.preventDefault();f.focus()}};
 $('sugg').onkeydown=e=>{const n=e.key==='ArrowDown'?document.activeElement.nextElementSibling:e.key==='ArrowUp'?document.activeElement.previousElementSibling||$('addr'):e.key==='Escape'?$('addr'):null;if(n){e.preventDefault();n.focus();if(e.key==='Escape')$('sugg').replaceChildren()}};
-for(const k of['unit','rent','date','notes'])$(k).oninput=()=>{cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
+for(const k of['unit','rent','date','rating','notes'])$(k).oninput=()=>{cur()[k]=$(k).value;save();if(k==='unit'){tabs();roach()}};
 $('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);$('filter').textContent=only?'Show all':'Show only unchecked';list()};
 $('addq').onsubmit=e=>{e.preventDefault();const t=$('newq').value.trim();if(!t)return;S.custom.push({id:'u'+uid(),t});$('newq').value='';save();list();count()};
 $('del').onclick=()=>{const a=cur(),i=S.apts.indexOf(a);S.apts.splice(i,1);let temp;if(!S.apts.length)S.apts.push(temp=blank());S.cur=S.apts[Math.max(0,i-1)].id;save();render();scrollTo(0,0);toast('Apartment deleted',()=>{if(temp&&!temp.addr&&!temp.notes&&!Object.keys(temp.q).length)S.apts=S.apts.filter(x=>x!==temp);S.apts.splice(i,0,a);S.cur=a.id;save();render()})};
-$('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(a.rent)L.push('Rent: '+a.rent);if(a.date)L.push('Visited: '+day(a.date));
+$('copy').onclick=async()=>{const a=cur(),r=a.res,L=[title(a)];if(a.addr)L.push(a.addr);if(a.rent)L.push('Rent: '+a.rent);if(a.rating)L.push(`Rating: ${a.rating} of 5`);if(a.date)L.push('Visited: '+day(a.date));
  L.push(r?`Roaches since 2020: ${plural(r.n,'complaint')} to 311 (${r.year} in the 12 months before the check), ${plural(r.v,'city violation')} (${r.open} open)`:'Roach records: not checked');
  for(const[g,qs]of groups()){const w=qs.filter(q=>a.q[q[0]]?.c||a.q[q[0]]?.a);if(w.length)L.push('',g,...w.map(q=>`${a.q[q[0]].c?'[x]':'[ ]'} ${q[1]}${a.q[q[0]].a?' - '+a.q[q[0]].a:''}`))}
  if(a.notes)L.push('','Notes: '+a.notes);
- const text=L.join('\n');let ok=true;try{await navigator.clipboard.writeText(text)}catch{const t=el('textarea',{value:text});document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}toast(ok?'Summary copied':'Couldn\'t copy the summary')};
+ clip(L.join('\n'),'Summary copied')};
 render();
 }
 </script></body></html>
