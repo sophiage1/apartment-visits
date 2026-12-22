@@ -14,7 +14,7 @@ header .bar #themes button{background:none;display:flex;gap:10px;align-items:cen
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
 header{background:var(--head);color:var(--on);padding:20px 16px 0}
-html{scrollbar-gutter:stable}header>div,main{max-width:1240px;margin:auto}#one,#share,#report{max-width:860px}
+html{scrollbar-gutter:stable}header>div,main{max-width:960px;margin:auto}
 h1{font-size:32px;line-height:1.1;margin:0 0 14px}
 h2{font-size:22px;margin:30px 0 4px}h3{font-size:18px;margin:24px 0 4px}
 p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
@@ -27,9 +27,8 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 #side .ed{border-bottom:1px solid var(--line);padding:10px 0}#side .ed .row{margin-top:8px;gap:6px}
 .head{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:14px}.head h2{margin:0}
 #planlist table{width:100%;font-size:16px}#planlist th,#planlist td{min-width:0;max-width:none;vertical-align:middle;white-space:normal;padding:12px 10px}#planlist thead th{position:static;background:none;font-size:14px;color:var(--soft)}
-#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}#planlist .x{font-size:14px;padding-left:7px;padding-right:7px;overflow-wrap:normal}#planlist td.x:not(.nw){overflow-wrap:break-word}#planlist .nw span{display:inline}#planlist .x span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#planlist .acts{display:flex;gap:6px;justify-content:flex-end}#planlist{container-type:inline-size}#planlist .small{display:none}
-@container(min-width:1080px){#planlist button{white-space:nowrap}#planlist .big{padding:8px 11px}#planlist td:first-child{min-width:130px}#planlist td:first-child button{white-space:normal}}
-@container(max-width:1079px){#planlist .x,#planlist .big{display:none}#planlist .small{display:inline-block}}
+#planlist td:first-child button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--link);text-decoration:underline}#planlist td:last-child{text-align:right}#planlist .nw{white-space:nowrap;overflow-wrap:normal}
+#addlisting{background:var(--link);border-color:var(--link);color:#fff;font-size:18px;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:0 3px 10px #0003;margin-bottom:20px}#addlisting:hover{filter:brightness(1.12)}
 #tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}#tools .seg{margin:0}#csv{margin-left:auto}@media(max-width:620px){#sortrow{order:3;width:100%}#tools{gap:10px 8px}#tools button{padding:8px 10px;font-size:15px}}
 #back{margin:0 0 14px}#report dl{margin:0 0 8px}#report dl>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}#report dt{color:var(--soft)}#report dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}#report dd.no{font-weight:400;color:var(--soft)}#sortrow{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}#sortrow select{width:auto;color:var(--ink)}#planlist .manual td{background:var(--panel);color:var(--soft)}#planlist .manual button{background:#fff;color:var(--ink)}#planlist .tag{margin:0;white-space:nowrap}
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
@@ -89,7 +88,8 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 <aside id="side" aria-label="Projects" hidden><div class="top"><h2>Projects</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add project</button><button id="joinproj">Open a shared project link</button></div></aside><div id="shade" hidden></div>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
- <section id="plan" hidden><div class="head"><h2>Listings</h2><button id="addlisting" class="main">Add listing</button></div>
+ <section id="plan" hidden><button id="addlisting">+ Add listing</button>
+ <h2 style="margin:0 0 10px">Listings</h2>
  <div id="tools"><div class="seg" role="group" aria-label="View"><button id="aslist">Table</button><button id="asmap">Map</button></div>
  <label id="sortrow">Sort by <select id="psort"><option value="new">Newest added</option><option value="old">Oldest added</option><option value="rent">Lowest rent</option><option value="high">Highest rent</option><option value="rating">Highest rating</option><option value="roach">Fewest roach records</option></select></label>
  <button id="csv">Download spreadsheet</button></div>
@@ -404,21 +404,17 @@ function start(a){
  openApt(a);toast('Visit started',()=>{a.plan='1';a.date=was;go('list')})}
 const brief=d=>d.toLocaleDateString('en-US',d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric',year:'2-digit'});
 const addedDay=a=>{const t=addedAt(a);return t?brief(new Date(t)):'–'};
-// Extra columns, shown when the page is wide enough. Narrow screens use the visit details page instead.
-const COLS=[['Roaches',a=>a.res?String(a.res.n+a.res.v||'None'):''],['Visited',a=>{const[y,m,d]=(isPlan(a)?'':a.date).split('-');return y?brief(new Date(y,m-1,d)):''}],['Rating',a=>a.rating?a.rating+' of 5':''],
- ...[['Full cost','total'],['Up front','upfront'],['Stabilized','stab'],['Laundry','laundry']].map(([n,id])=>[n,a=>answer(a,id)]),['Notes',a=>a.notes]];
 const SORTS=['new','old','rent','high','rating','roach'],order=()=>SORTS.includes(S.psort)?S.psort:'new';
 function listings(){
  const A=S.apts.filter(a=>a.p===S.proj&&used(a)),next=A.find(a=>a.b&&!a.res&&!state[a.id]),m=S.show==='map';
  if(next&&!A.some(a=>state[a.id]?.busy))check(next); // fill in roach results one building at a time
  $('psort').value=order();$('csv').disabled=!A.length;$('mapbox').hidden=!m;$('planlist').hidden=$('sortrow').hidden=m;$('aslist').setAttribute('aria-pressed',!m);$('asmap').setAttribute('aria-pressed',m);
  if(m){drawMap();return}
- const btn=(t,c,f,label)=>{const b=el('button',{textContent:t,className:c,onclick:f});if(label)b.setAttribute('aria-label',label);return b};
- $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Listing','Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),...COLS.map(c=>el('th',{scope:'col',className:'x nw',textContent:c[0]})),el('th',{scope:'col',ariaLabel:'Action'}))),
-  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:4,textContent:'Don\'t see your listing here?'}),el('td',{className:'x',colSpan:COLS.length}),el('td',{},btn('Add manually','',()=>add(false)))),
+ const btn=(t,c,f)=>el('button',{textContent:t,className:c,onclick:f});
+ $('planlist').replaceChildren(el('table',{},el('thead',{},el('tr',{},...['Listing','Added','Rent','Status'].map(t=>el('th',{scope:'col',textContent:t})),el('th',{scope:'col',ariaLabel:'Action'}))),
+  el('tbody',{},el('tr',{className:'manual'},el('td',{colSpan:4,textContent:'Don\'t see your listing here?'}),el('td',{},btn('Add manually','',()=>add(false)))),
    ...sorted(A,order()).map(a=>el('tr',{},el('td',{},btn(short(a),'',()=>reopen(a))),el('td',{className:'nw',textContent:addedDay(a)}),el('td',{className:'nw',textContent:a.rent?num(a.rent,'$'):'–'}),el('td',{},...tagOf(a)),
-    ...COLS.map(c=>{const t=c[1](a);return el('td',{className:'x'+(t.length<9?' nw':'')},el('span',{textContent:t,title:t}))}),
-    el('td',{},el('div',{className:'acts'},...(isPlan(a)?[btn('Begin visit','main',()=>start(a))]:a.done?[btn('Details','big',()=>openReport(a),'Visit details for '+short(a)),btn('Edit','big',()=>openApt(a),'Edit visit to '+short(a)),btn('Visit details','small',()=>openReport(a))]:[btn('Resume visit','',()=>openApt(a))]))))))))}
+    el('td',{},isPlan(a)?btn('Begin visit','main',()=>start(a)):a.done?btn('View summary','',()=>openReport(a)):btn('Resume visit','',()=>openApt(a))))))))}
 function report(){ // everything recorded on a visit, to read rather than edit
  const a=S.apts.find(a=>a.id===S.open),u=listing(a.url),r=a.res,ids=groups().flatMap(g=>g[1].map(q=>q[0]));
  const facts=L=>el('dl',{},...L.map(([n,v,no])=>el('div',{},el('dt',{textContent:n}),el('dd',{className:v?'':'no',textContent:v||no||'–'}))));
