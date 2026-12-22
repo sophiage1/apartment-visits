@@ -34,7 +34,7 @@ header :focus-visible{outline-color:currentcolor}header .bar button{flex:none;ba
 @media(max-width:480px){#planlist{font-size:15px}#planlist table{font-size:15px}#planlist th,#planlist td{padding:10px 3px}#planlist table{font-size:14px}#planlist thead th{font-size:13px}#planlist .tag{padding:1px 5px;font-size:12px}#planlist td:last-child button{padding:6px 4px;font-size:13px;line-height:1.25;width:70px}}
 #shade{position:fixed;inset:0;z-index:19;background:#0007}
 @media(min-width:900px){#shade{display:none}body.side{padding-left:290px}}
-@media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:23px}}
+@media(max-width:480px){.lbl{display:none}header .bar{gap:8px}header h1{font-size:19px}}
 main{padding:20px 16px 90px}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px}
@@ -79,8 +79,8 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast[hidden]{display:none}#toast button{background:none;color:inherit}
 </style></head><body>
-<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false" aria-label="Projects">&#9776;<span class="lbl"> Projects</span></button><h1 id="pn"></h1><button id="themebtn" aria-label="Theme" aria-expanded="false" aria-controls="themes">&#9680;<span class="lbl"> Theme</span></button><button id="sharebtn">Share</button><div id="themes" role="group" aria-label="Color theme" hidden></div></div></div></header>
-<aside id="side" aria-label="Projects" hidden><div class="top"><h2>Projects</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add project</button><button id="joinproj">Open a shared project link</button></div></aside><div id="shade" hidden></div>
+<header><div><div class="bar"><button id="menu" aria-controls="side" aria-expanded="false" aria-label="Househunts">&#9776;<span class="lbl"> Househunts</span></button><h1 id="pn"></h1><button id="themebtn" aria-label="Theme" aria-expanded="false" aria-controls="themes">&#9680;<span class="lbl"> Theme</span></button><button id="sharebtn">Share</button><div id="themes" role="group" aria-label="Color theme" hidden></div></div></div></header>
+<aside id="side" aria-label="Househunts" hidden><div class="top"><h2>Househunts</h2><button id="editproj" aria-pressed="false">Edit</button><button id="sideclose">Close</button></div><div id="plist"></div><div class="foot"><button id="addproj" class="main">Add househunt</button><button id="joinproj">Open a shared househunt</button></div></aside><div id="shade" hidden></div>
 <main>
  <p id="warn" class="bad" hidden>This browser isn't saving data, so your answers will be lost when you close the page.</p>
  <section id="plan" hidden><button id="addlisting">+ Add listing</button>
@@ -111,7 +111,7 @@ select{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8p
  <h2>Notes</h2><textarea id="notes" rows="4" aria-label="Notes" placeholder="First impressions, pros and cons"></textarea>
  <div id="acts"><button id="later">Save progress</button><button id="finish" class="main">Finish visit</button><button id="exit">Exit</button><button id="clear">Clear visit</button></div>
  <div id="moveto"></div>
- <p class="soft">Your answers are saved only in this browser on this device, unless you share the project. Shared projects are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building. If you open the map, OpenStreetMap supplies the background and can see which area you're viewing, but not your answers.</p>
+ <p class="soft">Your answers are saved only in this browser on this device, unless you share the househunt. Shared househunts are also stored online with Google Firebase until you stop sharing. Addresses you type are sent to New York City's address and open data services to look up the building. If you open the map, OpenStreetMap supplies the background and can see which area you're viewing, but not your answers.</p>
  </div>
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
@@ -163,7 +163,7 @@ if(!(S.v>=2)){ // earlier versions had one tab per apartment and at most one sha
   custom:S.custom.filter(c=>c.id!=='_name').flatMap(c=>[{id:c.id,t:c.t,k:c.k||'',p:''},...(P&&c.s?[{id:c.id,t:c.t,k:c.k||'',p:P.id}]:[])])};
  if(S.apts.length)S.view='saved'}
 S.projects??=[];delete S.tabs;S.custom??=[];
-const newProject=()=>{let i=0;const nm=()=>'Project '+(i<26?String.fromCharCode(65+i):i+1);while(S.projects.some(p=>p.name.toLowerCase()===nm().toLowerCase()))i++;return{id:uid(),name:nm(),code:'',base:{},gone:[]}};
+const newProject=()=>{let i=0;const nm=()=>'Househunt '+(i<26?String.fromCharCode(65+i):i+1);while(S.projects.some(p=>p.name.toLowerCase().replace(/^sample /,'')===nm().toLowerCase()))i++;return{id:uid(),name:nm(),hunt:1,code:'',base:{},gone:[]}};
 function ensure(){if(!S.projects.length)S.projects.push(newProject());if(!S.projects.some(p=>p.id===S.proj))S.proj=S.projects[0].id}
 if(!S.nav){ // before sidebars, apartments could sit outside any project and only one visit could be open
  try{if(S.apts.length)localStorage.setItem(KEY+'-backup2',JSON.stringify(S))}catch{}
@@ -180,7 +180,7 @@ if(!S.seeded){ // starter listings, added once. Units, links and rents are from 
   ['41-15 24 STREET','11101','4004140023','4005002','40.752235,-73.939699','801','4665','the-pecora-lic/801'],
   ['23-15 44 ROAD','11101','4004360001','4619459','40.74876,-73.94398','41Q','5105','lumen-lic/41q'],
   ['28-30 JACKSON AVENUE','11101','4002640017','4596921','40.748483,-73.937925','39G','4056','28_30-jackson-avenue-long_island_city/39g']])
-  S.apts.push({...blank(),p:P.id,plan:'1',addr:`${name}, Queens ${zip}`,unit,rent,url:'https://streeteasy.com/building/'+url,b:{name,boro:'Queens',zip,bbl,bin},geo:bbl+':'+geo,notes:'1 bed, 1 bath in Long Island City'})}
+  P.hunt=0,S.apts.push({...blank(),p:P.id,plan:'1',addr:`${name}, Queens ${zip}`,unit,rent,url:'https://streeteasy.com/building/'+url,b:{name,boro:'Queens',zip,bbl,bin},geo:bbl+':'+geo,notes:'1 bed, 1 bath in Long Island City'})}
 if(!S.kept){S.kept=1;for(const a of S.apts)if(inProg(a)&&!S.projects.find(p=>p.id===a.p)?.code)a.plan='1'} // visits used to count as started without Save progress
 if(!S.shown){ // two starter listings filled in as example visits, added once and only if nobody has touched them. The answers are made up.
  S.shown=1;const n=new Date(),today=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10),x=(a,d='')=>({c:true,a,d}),ok={c:true};
@@ -190,6 +190,10 @@ if(!S.shown){ // two starter listings filled in as example visits, added once an
    {total:x('5600'),net:x('Net effective','One month free on a 13-month lease. You actually pay $5,525 a month.'),upfront:x('11050','First month and security deposit'),term:x('','13 months, can move in January 15'),stab:x('Not sure'),increase:x('4'),heat:x('Neither included'),laundry:x('In the building'),super:x('Lives nearby'),look:ok,water:ok,mold:ok,noise:{c:false}}]};
  for(const a of S.apts){const s=SHOW[a.addr];if(s&&a.plan&&!a.done&&!a.rating&&!a.date&&a.notes==='1 bed, 1 bath in Long Island City'&&!Object.values(a.q).some(v=>v.c||v.a||v.d)&&!S.projects.find(p=>p.id===a.p)?.code)Object.assign(a,{plan:'',done:'1',date:today,rating:s[0],notes:s[1],q:s[2]})}}
 for(const a of S.apts){delete a.sample;if(a.x)delete a.x.sample}for(const P of S.projects)if(P.name==='LIC samples')P.name='LIC 1-bedrooms';
+// Projects are called househunts on screen. Rename the old default names once. Shared ones wait for the latest online name (see connect).
+function hunt(P){if(P.hunt)return;P.hunt=1;const m=P.name.match(/^(?:Project|Househunt) ([A-Z]|\d+)$/);if(!m)return;
+ P.name=(m[1]==='A'&&S.apts.some(a=>a.p===P.id&&/\/(one-lic\/5c|skyline-tower\/3212|the-pecora-lic\/801|lumen-lic\/41q|28_30-jackson-avenue-long_island_city\/39g)$/.test(a.url||''))?'Sample ':'')+'Househunt '+m[1]}
+for(const P of S.projects)if(!P.code)hunt(P);
 const editingNow=a=>S.view==='apt'&&S.open===a.id;
 S.apts=S.apts.filter(a=>used(a)||a.x||editingNow(a));
 for(const a of S.apts)for(const k of['url','plan','geo','added'])if(a.x&&k in a.x){a[k]=String(a.x[k]);delete a.x[k]} // received before this version knew these fields
@@ -238,7 +242,7 @@ function side(){
  $('plist').replaceChildren(...S.projects.map((P,i)=>{
   const n=S.apts.filter(a=>a.p===P.id&&used(a)).length;
   if(!editing){const b=el('button',{className:'p',onclick(){go('list',{proj:P.id});if(narrow())sidebar(false)}},P.name,el('small',{textContent:plural(n,'listing')+(P.code?', shared':'')}));b.setAttribute('aria-current',P.id===S.proj);return b}
-  const inp=el('input',{value:P.name,maxLength:60,autocomplete:'off',oninput(){const v=inp.value.trim();if(v){P.name=v;save();heading()}},onblur(){inp.value=P.name}});inp.dataset.p=P.id;inp.setAttribute('aria-label','Project name');
+  const inp=el('input',{value:P.name,maxLength:60,autocomplete:'off',oninput(){const v=inp.value.trim();if(v){P.name=v;save();heading()}},onblur(){inp.value=P.name}});inp.dataset.p=P.id;inp.setAttribute('aria-label','Househunt name');
   const mv=(d,t)=>{const b=el('button',{textContent:t,disabled:!S.projects[i+d],onclick(){S.projects.splice(i,1);S.projects.splice(i+d,0,P);save();side()}});b.setAttribute('aria-label',`Move ${P.name} ${d<0?'up':'down'}`);return b};
   let sure=false;const msg=el('p',{className:'bad',hidden:true}),del=el('button',{textContent:'Delete',onclick(){
    if(!sure){sure=true;del.textContent='Yes, delete';msg.hidden=false;msg.textContent=`Delete ${P.name} and its ${plural(n,'listing')}?`+(P.code?' This only removes it from this device. Others keep it.':'');return}removeProject(P)}});
@@ -247,7 +251,7 @@ function removeProject(P){
  const i=S.projects.indexOf(P),apts=S.apts.filter(a=>a.p===P.id),qs=S.custom.filter(c=>c.p===P.id);drop(P.id);
  S.projects.splice(i,1);S.apts=S.apts.filter(a=>a.p!==P.id);S.custom=S.custom.filter(c=>c.p!==P.id);const extra=S.projects.length?null:newProject();if(extra)S.projects.push(extra);
  go(S.proj===P.id?'list':S.view);side();
- toast('Project deleted',()=>{if(extra&&!S.apts.some(a=>a.p===extra.id&&used(a))&&!extra.code)S.projects=S.projects.filter(p=>p.id!==extra.id);S.projects.splice(i,0,P);S.apts.push(...apts);S.custom.push(...qs);connect(P.id);go('list',{proj:P.id});side()})}
+ toast('Househunt deleted',()=>{if(extra&&!S.apts.some(a=>a.p===extra.id&&used(a))&&!extra.code)S.projects=S.projects.filter(p=>p.id!==extra.id);S.projects.splice(i,0,P);S.apts.push(...apts);S.custom.push(...qs);connect(P.id);go('list',{proj:P.id});side()})}
 $('menu').onclick=()=>sidebar();$('sideclose').onclick=$('shade').onclick=()=>sidebar(false);
 $('editproj').onclick=()=>{editing=!editing;side()};
 $('addproj').onclick=()=>{const P=newProject();S.projects.push(P);editing=true;go('list',{proj:P.id});side();const i=$('plist').querySelector(`[data-p="${P.id}"]`);i.focus();i.select()};
@@ -367,8 +371,8 @@ function topbar(){
  const a=cur(),P=proj(a.p);
  $('top').replaceChildren(el('h2',{textContent:title(a),style:'margin:0 0 4px'}),...tagOf(a),el('p',{className:'soft',textContent:P?.code?`Saves as you type and syncs with everyone in ${P.name}.`:'Saves as you type.'}));
  if(S.projects.length<2){$('moveto').replaceChildren();return}
- const s=el('select',{onchange(){const was=P?.code;move(a,s.value);openApt(a);toast(`Moved to ${pname(a.p)}`+(was?'. It\'s no longer in the shared project.':''))}},...S.projects.map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;
- $('moveto').replaceChildren(el('label',{className:'f',style:'max-width:300px;margin:12px 0'},'Project',s))}
+ const s=el('select',{onchange(){const was=P?.code;move(a,s.value);openApt(a);toast(`Moved to ${pname(a.p)}`+(was?'. It\'s no longer in the shared househunt.':''))}},...S.projects.map(p=>el('option',{value:p.id,textContent:p.name})));s.value=a.p;
+ $('moveto').replaceChildren(el('label',{className:'f',style:'max-width:300px;margin:12px 0'},'Househunt',s))}
 function repoint(a){const o=a.id;if(!a.added&&addedAt(a))a.added=String(addedAt(a));a.id=uid();if(S.open===o)S.open=a.id;delete state[o]}
 function move(a,to){if(a.p===to)return;const P=proj(a.p);if(P?.code)P.gone.push(a.id);
  for(const c of S.custom.filter(c=>c.p===a.p&&answered(a,c.id)))if(!S.custom.some(x=>x.p===to&&x.id===c.id))S.custom.push({...c,p:to});
@@ -486,7 +490,7 @@ $('exit').onclick=()=>go('list');
 $('del').onclick=()=>{const a=cur();if(!used(a)){go('list');return}
  const P=proj(a.p),code=P?.code,i=S.apts.indexOf(a);S.apts.splice(i,1);if(code)P.gone.push(a.id);
  go('list');
- toast(code?'Deleted for everyone in this project':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p=S.proj;S.apts.splice(i,0,a);openApt(a)})};
+ toast(code?'Deleted for everyone in this househunt':'Deleted',()=>{const Q=proj(a.p);if(Q)Q.gone=Q.gone.filter(x=>x!==a.id);else a.p=S.proj;S.apts.splice(i,0,a);openApt(a)})};
 
 // ---- Sharing. Each shared project is one private online list. Its local data is flattened to paths and compared with
 // the last known online copy (project.base), so unsent edits survive closing the page and merge field by field.
@@ -550,7 +554,7 @@ function connect(id){
  const got=(ev,patch)=>{const P=proj(id);if(conns[id]!==c||!P)return;c.last=Date.now();const{path,data}=JSON.parse(ev.data);
   if(patch)for(const k in data)setIn(c,path+'/'+k,data[k]);else setIn(c,path,data);
   if(c.srv?.ended||(c.srv==null&&Object.keys(P.base).length)){detach(P);render();toast(`Sharing was stopped for ${P.name}. You still have your own copy.`);return}
-  c.live=true;merge(P,leaves(c.srv));push(id)};
+  c.live=true;merge(P,leaves(c.srv));if(!P.hunt){hunt(P);save();heading();if(!$('side').contains(document.activeElement))side()}push(id)};
  e.addEventListener('put',ev=>got(ev));e.addEventListener('patch',ev=>got(ev,true));e.addEventListener('keep-alive',()=>c.last=Date.now());
  const down=()=>{if(conns[id]!==c)return;c.live=false;status();if(e.readyState===2){clearTimeout(c.retryT);c.retryT=setTimeout(()=>connect(id),8000)}};
  e.onerror=down;e.addEventListener('cancel',()=>{e.close();down()});status()}
@@ -584,19 +588,19 @@ function shareView(){
  const b=$('share'),btn=(t,f,m)=>el('button',{textContent:t,onclick:f,className:m?'main':''}),T=(t,c='')=>el('p',{textContent:t,className:c}),H=t=>el('h3',{textContent:t});
  const twice=(t,t2,f)=>{let sure=false;return btn(t,e=>{if(!sure){sure=true;e.target.textContent=t2;return}f(e)})};
  if(joining){b.replaceChildren(el('h2',{textContent:`Join ${joining.name}?`}),joining.names.length?el('ul',{},...joining.names.map(n=>el('li',{textContent:n}))):T('No apartments in it yet.'),
-  T('Everyone in this project can see and change every apartment in it. Your other projects stay private.'),
+  T('Everyone in this househunt can see and change every apartment in it. Your other househunts stay private.'),
   el('p',{className:'row'},btn('Join',join,true),btn('Not now',()=>{joining=null;go('list')})));return}
  if(S.view==='new'){
   const inp=el('input',{autocomplete:'off',placeholder:'Paste the link here'});
-  b.replaceChildren(el('h2',{textContent:'Open a shared project'}),T('Paste the project link someone sent you. This is useful if you open the app from your home screen, because links open in your browser instead.'),
-   el('form',{className:'row',onsubmit(e){e.preventDefault();const m=inp.value.match(/share=([A-Za-z0-9]{24})(?![A-Za-z0-9])/);if(m)offer(m[1]);else toast('That doesn\'t look like a project link')}},el('label',{className:'f'},'Project link',inp),el('button',{textContent:'Open',className:'main'})));return}
+  b.replaceChildren(el('h2',{textContent:'Open a shared househunt'}),T('Paste the househunt link someone sent you. This is useful if you open the app from your home screen, because links open in your browser instead.'),
+   el('form',{className:'row',onsubmit(e){e.preventDefault();const m=inp.value.match(/share=([A-Za-z0-9]{24})(?![A-Za-z0-9])/);if(m)offer(m[1]);else toast('That doesn\'t look like a househunt link')}},el('label',{className:'f'},'Househunt link',inp),el('button',{textContent:'Open',className:'main'})));return}
  const P=proj(S.proj);
  b.replaceChildren(el('h2',{textContent:`Share ${P.name}`}),
-  ...(P.code?[T('','soft'),el('label',{className:'f'},'Private project link',el('input',{readOnly:true,value:link(P),onfocus(){this.select()}})),
+  ...(P.code?[T('','soft'),el('label',{className:'f'},'Private househunt link',el('input',{readOnly:true,value:link(P),onfocus(){this.select()}})),
     el('p',{className:'row'},btn('Copy link',()=>clip(link(P),'Link copied'),true),navigator.share?btn('Send link',()=>navigator.share({title:P.name,url:link(P)}).catch(()=>{})):''),
-    T('Anyone with this link can see and edit every apartment in this project. Only send it to people you trust.','soft')]
-   :[T('Only on this device for now. Invite someone and every apartment in this project, now and later, will sync with them.'),
-    el('p',{},btn('Create invite link',e=>{e.target.disabled=true;e.target.textContent='Creating…';invite(P)},true)),T('Anyone with the link can see and edit everything in the project, including rent and notes.','soft')]),
+    T('Anyone with this link can see and edit every apartment in this househunt. Only send it to people you trust.','soft')]
+   :[T('Only on this device for now. Invite someone and every apartment in this househunt, now and later, will sync with them.'),
+    el('p',{},btn('Create invite link',e=>{e.target.disabled=true;e.target.textContent='Creating…';invite(P)},true)),T('Anyone with the link can see and edit everything in the househunt, including rent and notes.','soft')]),
   ...(P.code?[H('Finished sharing?')]:[]),
   ...(P.code?[T('Stopping deletes the online copy. Everyone keeps their own copy, but it no longer syncs.','soft'),el('p',{className:'row'},
     twice('Stop sharing for everyone','Tap again to stop for everyone',async e=>{e.target.disabled=true;
